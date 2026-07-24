@@ -63,8 +63,7 @@ function NavChevron({
       <IconChevronDown
         className={cn('size-[14px]', direction === 'prev' ? 'rotate-90' : '-rotate-90')}
       />
-    </button>
-  );
+    </button>);
 }
 
 /**
@@ -93,8 +92,7 @@ export default function PlatformResourceDrawer({
 }: PlatformResourceDrawerProps) {
   const accentStyles = platformResourceAccentStyles[accent];
 
-  return (
-    <Sheet open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+  return (<Sheet open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <SheetContent side="right" showCloseButton={false} className={DRAWER_SHEET_CLASS}>
         <div className="flex w-full shrink-0 flex-col gap-[10px]">
           <div className="flex items-center justify-between">
@@ -102,12 +100,12 @@ export default function PlatformResourceDrawer({
               <span className="text-[12px] font-medium capitalize text-[#464c5e]">
                 {platformTitle}
               </span>
-              <NavChevron direction="prev" disabled={!hasPrev} onClick={onPrev} label="上一项" />
-              <NavChevron direction="next" disabled={!hasNext} onClick={onNext} label="下一项" />
+              <NavChevron direction="prev" disabled={!hasPrev} onClick={onPrev} label="Previous Item" />
+              <NavChevron direction="next" disabled={!hasNext} onClick={onNext} label="Next Item" />
             </div>
             <button
               type="button"
-              aria-label="关闭"
+              aria-label="Close"
               onClick={onClose}
               className="grid size-[14px] place-items-center text-[#757f9c] transition-colors hover:text-[#18181a]"
             >
@@ -172,9 +170,7 @@ export default function PlatformResourceDrawer({
               onClick={onDelete}
               className="inline-flex h-[34px] w-[80px] items-center justify-center gap-[4px] rounded-[10px] border-[0.5px] border-[#d20b0b] bg-white text-[12px] text-[#d20b0b] transition-colors hover:bg-[#fce7e7] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <IconTrash className="size-[14px]" />
-              删除
-            </button>
+              <IconTrash className="size-[14px]" />删除</button>
           )}
           <button
             type="button"

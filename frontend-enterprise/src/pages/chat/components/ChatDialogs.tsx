@@ -82,9 +82,7 @@ export default function ChatDialogs({ chat }: { chat: UseChatSession }) {
             <DialogTitle>待回答</DialogTitle>
           </DialogHeader>
           {handoffs.length === 0 ? (
-            <div className={CHAT_HANDOFF_EMPTY_CLASS}>
-              {handoffsLoading ? '正在加载待回答消息' : '暂无待回答消息'}
-            </div>
+            <div className={CHAT_HANDOFF_EMPTY_CLASS}>{handoffsLoading ? '正在加载待回答消息' : 'No awaiting reply message'}</div>
           ) : (
             <div className={CHAT_HANDOFF_LIST_CLASS}>
               {handoffs.map((handoff) => {
@@ -97,17 +95,17 @@ export default function ChatDialogs({ chat }: { chat: UseChatSession }) {
                     <div className={CHAT_HANDOFF_HEAD_CLASS}>
                       {profile ? <EmployeeAvatar profile={profile} size={36} radius={10} /> : null}
                       <div>
-                        <strong>{handoffAgent ? employeeDisplayNameWithCreator(handoffAgent) : '数字员工'}</strong>
+                        <strong>{handoffAgent ? employeeDisplayNameWithCreator(handoffAgent) : 'Digital Employee'}</strong>
                         <span>需要人工接续</span>
                       </div>
                     </div>
                     <div className={CHAT_HANDOFF_BLOCK_CLASS}>
                       <span>上下文摘要</span>
-                      <p>{handoff.context_summary || '暂无上下文摘要'}</p>
+                      <p>{handoff.context_summary || 'No context summary'}</p>
                     </div>
                     <div className={CHAT_HANDOFF_BLOCK_CLASS}>
                       <span>这一步需要你处理</span>
-                      <p>{handoff.pending_question || '请根据当前会话补充人工回复。'}</p>
+                      <p>{handoff.pending_question || 'Add a human reply based on the current conversation.'}</p>
                     </div>
                     <Textarea
                       rows={3}
@@ -125,9 +123,7 @@ export default function ChatDialogs({ chat }: { chat: UseChatSession }) {
                           setShowHandoffInbox(false);
                           openSession(handoff.session_id);
                         }}
-                      >
-                        打开原会话
-                      </Button>
+                      >打开原会话</Button>
                       <Button onClick={() => submitHandoffReply(handoff)}>回复并恢复</Button>
                     </div>
                   </article>
@@ -149,7 +145,7 @@ export default function ChatDialogs({ chat }: { chat: UseChatSession }) {
               <h3 className={CHAT_CITATION_DETAIL_TITLE_CLASS}>{citationDisplayTitle(activeCitation)}</h3>
               {citationDetailExcerpt(activeCitation) && (
                 <div className={CHAT_CITATION_DETAIL_SECTION_CLASS}>
-                  <span>引用片段</span>
+                  <span>引用片Section</span>
                   <CitationMarkdown content={citationDetailExcerpt(activeCitation)} />
                 </div>
               )}
@@ -200,9 +196,7 @@ export default function ChatDialogs({ chat }: { chat: UseChatSession }) {
       >
         <DialogContent className="gap-0 overflow-hidden rounded-[16px] p-0">
           <DialogHeader className="px-[16px] pt-[16px] pb-[12px]">
-            <DialogTitle className="text-[14px] leading-[normal] font-medium text-[#18181a]">
-              重命名
-            </DialogTitle>
+            <DialogTitle className="text-[14px] leading-[normal] font-medium text-[#18181a]">重命名</DialogTitle>
           </DialogHeader>
           <div className="px-[16px] pb-[4px]">
             <Input
@@ -216,7 +210,7 @@ export default function ChatDialogs({ chat }: { chat: UseChatSession }) {
                   void saveRename();
                 }
               }}
-              placeholder="输入会话名称"
+              placeholder="Input Conversation Name"
             />
           </div>
           <div className="flex items-center justify-end gap-[8px] pt-[12px] pr-[16px] pb-[16px] pl-[12px]">
@@ -227,15 +221,11 @@ export default function ChatDialogs({ chat }: { chat: UseChatSession }) {
                 setRenameSession(null);
                 setRenameTitle('');
               }}
-            >
-              取消
-            </Button>
+            >取消</Button>
             <Button
               className="h-[32px] w-[80px] rounded-[10px] bg-[#18181a] px-[12px] py-[8px] text-[14px] font-normal text-white hover:bg-[#303030]"
               onClick={() => void saveRename()}
-            >
-              保存
-            </Button>
+            >保存</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -244,7 +234,7 @@ export default function ChatDialogs({ chat }: { chat: UseChatSession }) {
         open={Boolean(pendingDelete)}
         onOpenChange={(open) => !open && setPendingDelete(null)}
         title="删除会话"
-        description="删除后无法恢复该会话及其消息记录，确定继续吗？"
+        description="This conversation and its messages cannot be recovered after deletion. Continue?"
         onConfirm={() => void confirmDeleteSession()}
       />
     </>

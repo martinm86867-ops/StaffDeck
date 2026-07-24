@@ -116,7 +116,7 @@ export default function MessageList({ chat }: { chat: UseChatSession }) {
           const stoppedStatusOnly = Boolean(
             item.role === 'system'
             && item.id.startsWith('local_interrupt_')
-            && visibleContent === '已停止生成',
+            && visibleContent === 'Stopped Generate',
           );
           const attachments = messageAttachments(item);
           const statusOnly = stoppedStatusOnly;

@@ -81,10 +81,10 @@ import type { AgentProfileRead, GeneralSkillRead, GeneralSkillRunResponse, Model
 const GENERAL_SKILL_PAGE_SIZE = 10;
 const GENERAL_SKILL_RUN_MODEL_STORAGE_KEY = 'general-skill-run-model';
 
-const STATUS_BADGE: Record<GeneralSkillRead['status'], { tone: BadgeTone; text: string }> = {
-  draft: { tone: 'blue', text: '草稿' },
-  published: { tone: 'green', text: '已启用' },
-  archived: { tone: 'gray', text: '已停用' },
+const STATUS_BADGE: Record<GeneralSkillRead['status'], { tone: BadgeTone; text: string }>= {
+  draft: { tone: 'blue', text: 'Draft' },
+  published: { tone: 'green', text: 'Enabled' },
+  archived: { tone: 'gray', text: 'Disabled' },
 };
 
 const EMPTY_SKILL_MARKDOWN = `# 技能说明
@@ -166,8 +166,7 @@ function skillFileNodeClass(active: boolean) {
 }
 
 function TraceDisclosureLabel() {
-  return (
-    <span className="ml-auto text-[12px] font-medium text-[#757f9c]">
+  return (<span className="ml-auto text-[12px] font-medium text-[#757f9c]">
       <span className="group-open/gs-trace:hidden">展开</span>
       <span className="hidden group-open/gs-trace:inline">收起</span>
     </span>
@@ -216,24 +215,24 @@ type SkillDirectoryEntry = SkillFileSystemEntry & {
 };
 
 const PHASE_LABELS: Record<string, string> = {
-  skill_loaded: '加载技能',
-  planning: '生成执行方案',
-  plan_created: '生成代码',
-  attempt_started: '开始运行',
-  running_code: '运行代码',
-  stdout_chunk: '运行输出',
-  stderr_chunk: '错误输出',
-  code_finished: '读取运行结果',
-  code_timeout: '运行超时',
-  reflection_passed: '校验通过',
-  reflection_retrying: '反思修复',
-  reflection_stopped: '停止重试',
-  repair_planning: '重新生成代码',
-  repair_failed: '修复失败',
-  plan_failed: '生成失败',
-  replying: '生成回复',
-  reply_created: '完成回复',
-  reply_failed: '回复失败',
+  skill_loaded: 'Load Skill',
+  planning: 'Generate Execution Plan',
+  plan_created: 'Generate Code',
+  attempt_started: 'Start Run',
+  running_code: 'Run Code',
+  stdout_chunk: 'Run Output',
+  stderr_chunk: 'Error Output',
+  code_finished: 'Read Run Result',
+  code_timeout: 'Run Timeout',
+  reflection_passed: 'Validation Passed',
+  reflection_retrying: 'Reflection Repair',
+  reflection_stopped: 'Stop Retrying',
+  repair_planning: 'Re-Generate Code',
+  repair_failed: 'Repair Failed',
+  plan_failed: 'Generation Failed',
+  replying: 'Generate Response',
+  reply_created: 'Complete Response',
+  reply_failed: 'Response Failed',
 };
 
 function formatJson(value: unknown): string {
@@ -272,7 +271,7 @@ function fileToBase64(file: File): Promise<string> {
       const value = String(reader.result || '');
       resolve(value.includes(',') ? value.split(',', 2)[1] : value);
     };
-    reader.onerror = () => reject(reader.error || new Error('读取文件失败'));
+    reader.onerror = () => reject(reader.error || new Error('Failed to read file'));
     reader.readAsDataURL(file);
   });
 }
@@ -339,8 +338,8 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
   const [deleteTarget, setDeleteTarget] = useState<GeneralSkillRead | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const pageTitle = isOverallAgent ? '技能广场' : '技能';
-  const listLabel = isOverallAgent ? '技能广场列表' : '技能列表';
+  const pageTitle = isOverallAgent ? 'Skill Marketplace' : 'Skills';
+  const listLabel = isOverallAgent ? 'Skill Marketplace List' : 'Skill List';
   const currentAgent = useMemo(() => agents.find((item) => item.id === agentId), [agents, agentId]);
   const canManageCurrentScope = currentAgent
     ? canManageEmployeeAgent(currentAgent, currentUser)
@@ -380,7 +379,7 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
     if (!agentScopeLoaded) return;
     const resourceId = searchParams.get('resourceId') || undefined;
     if (isOverallAgent) {
-      notify.warning('请先选择一个数字员工，再从广场复制技能');
+      notify.warning('Select a Digital Employee, Then Copy a Skill from the Marketplace');
     } else {
       void requestAgentImport('plaza', resourceId);
     }
@@ -431,9 +430,9 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
         `/api/enterprise/general-skills/${row.slug}/${published ? 'publish' : 'archive'}?tenant_id=${TENANT_ID}${agentSuffix}`,
       );
       setRows((current) => current.map((item) => (item.id === next.id ? next : item)));
-      notify.success(published ? '已启用技能' : '已停用技能');
+      notify.success(published ? 'Enabled Skill' : 'Disabled Skill');
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : published ? '启用失败' : '停用失败');
+      notify.error(error instanceof Error ? error.message : published ? 'Enable Failed' : 'Disable Failed');
     }
   }
 
@@ -446,10 +445,10 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
       const agentSuffix = agentId ? `&agent_id=${encodeURIComponent(agentId)}` : '';
       await api.delete(`/api/enterprise/general-skills/${row.slug}?tenant_id=${TENANT_ID}${agentSuffix}`);
       setRows((current) => current.filter((item) => item.id !== row.id));
-      notify.success(branchMode ? '已移除技能' : '已删除技能');
+      notify.success(branchMode ? 'Removed Skill' : 'Deleted Skill');
       setDeleteTarget(null);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : branchMode ? '移除失败' : '删除失败');
+      notify.error(error instanceof Error ? error.message : branchMode ? 'Remove Failed' : 'Delete Failed');
     } finally {
       setDeleting(false);
     }
@@ -490,7 +489,7 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
         setAgentImportSourceSkills([]);
       }
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载员工列表失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load employee list');
     }
   }
 
@@ -503,26 +502,26 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
         `/api/enterprise/general-skills?tenant_id=${TENANT_ID}&agent_id=${encodeURIComponent(sourceAgentId)}`,
       );
       const existingIds = new Set(rows.map((item) => item.id));
-      const publishedRows = sourceRows.filter((item) => item.status === 'published' && !existingIds.has(item.id));
+      const publishedRows = sourceRows.filter((item) =>item.status === 'published' && !existingIds.has(item.id));
       setAgentImportSourceSkills(publishedRows);
       return publishedRows;
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载来源技能失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load source skill');
       return [];
     }
   }
 
   async function submitAgentImportSkills() {
     if (!agentId) {
-      notify.warning('请先选择一个数字员工');
+      notify.warning('Select a Digital Employee First');
       return;
     }
     if (!agentImportSourceAgentId) {
-      notify.warning(agentImportMode === 'plaza' ? '请选择开放广场' : '请选择复制来源');
+      notify.warning(agentImportMode === 'plaza' ? 'Select the Marketplace' : 'Select a Copy Source');
       return;
     }
     if (!agentImportSelectedSkillIds.length) {
-      notify.warning('请选择要复制的技能');
+      notify.warning('Select a skill to copy');
       return;
     }
     setAgentImportLoading(true);
@@ -545,7 +544,7 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
 
   async function importClawHubSource() {
     if (!clawhubSource.trim()) {
-      notify.warning('请输入开源平台地址、GitHub 仓库或 SKILL.md 链接');
+      notify.warning('Enter an Open-Source Platform URL, GitHub Repository, or SKILL.md Link');
       return;
     }
     const controller = new AbortController();
@@ -561,7 +560,7 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
       }, controller.signal);
       if (controller.signal.aborted) return;
       notify.success(`已新增 ${row.name}`);
-      setRows((current) => [row, ...current.filter((item) => item.id !== row.id && item.slug !== row.slug)]);
+      setRows((current) => [row, ...current.filter((item) =>item.id !== row.id && item.slug !== row.slug)]);
       setClawhubModalOpen(false);
       navigate(`/enterprise/general-skills/${encodeURIComponent(row.slug)}/edit`);
     } catch (error) {
@@ -569,7 +568,7 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
         notify.info('已取消导入');
         return;
       }
-      notify.error(error instanceof Error ? error.message : '从开源平台导入失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to Import from Open-Source Platform');
     } finally {
       if (clawhubAbortRef.current === controller) {
         clawhubAbortRef.current = null;
@@ -583,8 +582,7 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
     if (isOverallAgent && !canManageCurrentScope) {
       return null;
     }
-    return (
-      <DropdownMenu>
+    return (<DropdownMenu>
         <DropdownMenuTrigger
           aria-label="技能操作"
           className="ml-auto grid size-7 place-items-center rounded-[8px] text-[#1a71ff] transition-colors outline-none hover:bg-black/5 hover:text-[#4a8dff] focus-visible:bg-black/5"
@@ -596,19 +594,13 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
             className={MENU_ITEM_CLASS}
             onSelect={() => navigate(`/enterprise/general-skills/${encodeURIComponent(row.slug)}/edit`)}
           >
-            <IconEdit />
-            {isOverallAgent ? '编辑' : '编辑本地版本'}
-          </DropdownMenuItem>
+            <IconEdit />{isOverallAgent ? '编辑' : 'Edit Local Version'}</DropdownMenuItem>
           {published ? (
             <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void setSkillPublished(row, false)}>
-              <Ban />
-              停用
-            </DropdownMenuItem>
+              <Ban />停用</DropdownMenuItem>
           ) : (
             <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void setSkillPublished(row, true)}>
-              <CircleCheck />
-              启用
-            </DropdownMenuItem>
+              <CircleCheck />启用</DropdownMenuItem>
           )}
           <DropdownMenuSeparator className="my-[2px] bg-[#eef0f4]" />
           <DropdownMenuItem
@@ -617,7 +609,7 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
             onSelect={() => setDeleteTarget(row)}
           >
             <IconTrash />
-            {isOverallAgent ? '删除' : '移除'}
+            {isOverallAgent ? 'Delete' : 'Remove'}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -627,7 +619,7 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
   const columns: DataTableColumn<GeneralSkillRead>[] = [
     {
       key: 'name',
-      title: '名称',
+      title: 'Name',
       width: 200,
       className: 'text-[#18181a]',
       render: (row) => (
@@ -643,19 +635,19 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
     },
     {
       key: 'description',
-      title: '描述',
+      title: 'Description',
       className: 'whitespace-normal',
-      render: (row) => <span className="line-clamp-2 wrap-break-word">{row.description || '暂无描述'}</span>,
+      render: (row) => <span className="line-clamp-2 wrap-break-word">{row.description || 'No description'}</span>,
     },
     {
       key: 'files',
-      title: '文件',
+      title: 'File',
       width: 90,
       render: (row) => `${row.skill_files?.length || 1} 个`,
     },
     {
       key: 'creator',
-      title: '创建者',
+      title: 'Creator',
       width: 120,
       render: (row) => (
         <span className="block truncate text-[#858b9c]" title={resourceCreatorName(row)}>
@@ -665,7 +657,7 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
     },
     {
       key: 'status',
-      title: '状态',
+      title: 'Status',
       width: 100,
       render: (row) => {
         const preset = STATUS_BADGE[row.status] || { tone: 'gray' as BadgeTone, text: row.status };
@@ -674,13 +666,13 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
     },
     {
       key: 'updated',
-      title: '更新时间',
+      title: 'Update Time',
       width: 170,
       render: (row) => formatDateTime(row.updated_at),
     },
     {
       key: 'actions',
-      title: '操作',
+      title: 'Actions',
       width: 70,
       align: 'right',
       render: (row) => renderActions(row),
@@ -706,16 +698,14 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
           <StatusBadge tone={preset.tone}>{preset.text}</StatusBadge>
           <span>{row.skill_files?.length || 1} 个文件 · {formatDateTime(row.updated_at)}</span>
         </div>
-      </article>
-    );
+      </article>);
   };
 
   const listEmptyText = isOverallAgent
-    ? canManageCurrentScope ? '暂无技能，点击「新增」创建一个吧' : '暂无技能'
-    : '当前员工暂无技能';
+    ? canManageCurrentScope ? '暂无技能，点击「新增」创建一个吧' : 'No skills'
+    : 'No skills for the current employee.';
 
-  return (
-    <div className={embedded ? undefined : 'min-h-full box-border px-[48px] pt-[32px] pb-[43px] max-[900px]:px-[16px]'}>
+  return (<div className={embedded ? undefined : 'min-h-full box-border px-[48px] pt-[32px] pb-[43px] max-[900px]:px-[16px]'}>
       {!embedded && (
         <>
           <AppHeader onLogout={onLogout} userName={currentUser?.username} title={pageTitle} />
@@ -726,36 +716,24 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
               disabled={loading}
               className="h-[34px] gap-[4px] rounded-[10px] border-[0.5px] border-[#e3e7f1] bg-white px-[20px] text-[12px] font-normal text-[#757f9c] hover:border-[#cbd3e6] hover:bg-white hover:text-[#18181a]"
             >
-              <IconRefresh className={cn('size-[14px]', loading && 'animate-spin')} />
-              刷新
-            </UIButton>
+              <IconRefresh className={cn('size-[14px]', loading && 'animate-spin')} />刷新</UIButton>
             {canManageCurrentScope && (
               <DropdownMenu>
                 <DropdownMenuTrigger data-guide-target="skills-create" className="flex h-[34px] items-center gap-[4px] rounded-[10px] bg-[#18181a] px-[20px] text-[12px] font-normal text-white outline-none transition-colors hover:bg-[#303030]">
-                  <IconAdd className="size-[14px]" />
-                  新增
-                  <IconChevronDown className="size-[12px]" />
+                  <IconAdd className="size-[14px]" />新增<IconChevronDown className="size-[12px]" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
                   <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => navigate('/enterprise/general-skills/new')}>
-                    <IconAdd />
-                    新建技能
-                  </DropdownMenuItem>
+                    <IconAdd />新建技能</DropdownMenuItem>
                   {!isOverallAgent && (
                     <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void requestAgentImport('plaza')}>
-                      <Copy />
-                      从广场复制
-                    </DropdownMenuItem>
+                      <Copy />从广场复制</DropdownMenuItem>
                   )}
                   <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => requestClawHubImport()}>
-                    <GithubOutlined />
-                    从开源平台导入
-                  </DropdownMenuItem>
+                    <GithubOutlined />从开源平台导入</DropdownMenuItem>
                   {!isOverallAgent && (
                     <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void requestAgentImport('employee')}>
-                      <Users />
-                      从数字员工复制
-                    </DropdownMenuItem>
+                      <Users />从数字员工复制</DropdownMenuItem>
                   )}
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -765,11 +743,11 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
       )}
 
       <div className="flex flex-col gap-[24px] rounded-[20px_20px_0_0] bg-[#FFF] p-[18px] shadow-[0_-4px_16px_0_rgba(0,0,0,0.05)]">
-        <div className="flex flex-wrap items-stretch gap-[20px]" aria-label="技能统计">
-          <StatCard label="技能总数" value={stats.total} />
-          <StatCard label="已启用" value={stats.published} tone="green" />
-          <StatCard label="草稿" value={stats.draft} />
-          <StatCard label="已停用" value={stats.archived} />
+        <div className="flex flex-wrap items-stretch gap-[20px]" aria-label="Skill Statistics">
+          <StatCard label="Total Skills" value={stats.total} />
+          <StatCard label="Enabled" value={stats.published} tone="green" />
+          <StatCard label="Draft" value={stats.draft} />
+          <StatCard label="Disabled" value={stats.archived} />
         </div>
 
         <div className="flex flex-col gap-[18px]">
@@ -787,14 +765,14 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
                 data-lpignore="true"
                 data-bwignore="true"
                 value={searchText}
-                placeholder="搜索技能名称、Slug、描述或主页"
+                placeholder="Search skill name, Slug, description, or home page"
                 onChange={(event) => setSearchText(event.target.value)}
                 className="h-full min-w-0 flex-1 bg-transparent text-[12px] text-[#17191f] outline-none placeholder:text-[#c0c6d4]"
               />
               {searchText && (
                 <button
                   type="button"
-                  aria-label="清除搜索"
+                  aria-label="Clear Search"
                   onClick={() => setSearchText('')}
                   className="grid size-[16px] shrink-0 place-items-center text-[#c0c6d4] hover:text-[#858b9c]"
                 >
@@ -803,7 +781,7 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
               )}
             </label>
             <UISelect value={statusFilter} onValueChange={(value) => setStatusFilter(value as 'all' | GeneralSkillRead['status'])}>
-              <SelectTrigger className={cn(SELECT_TRIGGER_CLASS, 'w-[130px]')} aria-label="状态筛选">
+              <SelectTrigger className={cn(SELECT_TRIGGER_CLASS, 'w-[130px]')} aria-label="Status Filter">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -825,7 +803,7 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
 
           <div className="hidden md:block">
             <DataTable
-              aria-label="技能列表"
+              aria-label="Skill List"
               columns={columns}
               data={pagination.pagedItems}
               rowKey={(row) => row.id}
@@ -836,7 +814,7 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
 
           {filteredRows.length > 0 && (
             <Paginator
-              aria-label="技能分页"
+              aria-label="Skill Pagination"
               className="mt-0 mb-[6px]"
               page={pagination.page}
               pageCount={pagination.pageCount}
@@ -859,14 +837,14 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
         open={agentImportOpen}
         loading={agentImportLoading}
         icon={<IconSkill className="size-[14px] shrink-0" />}
-        title={agentImportMode === 'plaza' ? '从广场复制技能' : '从数字员工复制技能'}
-        sourcePlaceholder={agentImportMode === 'plaza' ? '选择开放广场' : '选择复制来源'}
+        title={agentImportMode === 'plaza' ? 'Copy skills from Marketplace' : 'Copy skills from a digital employee'}
+        sourcePlaceholder={agentImportMode === 'plaza' ? 'Select Marketplace' : 'Select Copy Source'}
         sources={agentImportMode === 'plaza'
-          ? openGalleryImportSourceOptions(agentImportAgents, '开放广场')
+          ? openGalleryImportSourceOptions(agentImportAgents, 'Marketplace')
           : visibleEmployeeAgents(agentImportAgents, currentUser, { activeOnly: true, excludeAgentId: agentId })
             .map((item) => ({ value: item.id, label: item.name }))}
         sourceId={agentImportSourceAgentId}
-        itemsLabel="选择技能"
+        itemsLabel="Select Skills"
         items={agentImportSourceSkills.map((item) => ({
           id: item.id,
           label: (
@@ -877,11 +855,11 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
           ),
         }))}
         selectedIds={agentImportSelectedSkillIds}
-        emptyText="没有可复制的技能"
+        emptyText="No skills are available to copy."
         note={
           agentImportMode === 'plaza'
-            ? '从开放广场复制可用技能；不可复制内容不会出现在列表。'
-            : '从数字员工复制可用技能；不可见内容不会出现在列表。'
+            ? 'Copy an available skill from the Marketplace. Items that cannot be copied are hidden.'
+            : 'Copy an available skill from another employee. Invisible items are hidden.'
         }
         onSourceChange={(value) => {
           setAgentImportSourceAgentId(value);
@@ -896,13 +874,13 @@ export default function GeneralSkillsPage({ embedded = false, currentUser, onLog
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
         loading={deleting}
-        title={deleteTarget ? `${isOverallAgent ? '删除' : '移除'}技能「${deleteTarget.name}」？` : ''}
+        title={deleteTarget ? `${isOverallAgent ? 'Delete' : 'Remove'}技能「${deleteTarget.name}」？` : ''}
         description={
           isOverallAgent
-            ? '删除后该技能不会再出现在技能广场中，此操作不可撤销。'
-            : '这只会在当前数字员工中隐藏该技能；开放广场和其他数字员工仍然保留。'
+            ? 'This skill will no longer appear in the Skill Marketplace. This action cannot be undone.'
+            : 'This only hides the skill for the current employee. The Marketplace and other employees keep it.'
         }
-        confirmText={isOverallAgent ? '删除' : '移除'}
+        confirmText={isOverallAgent ? 'Delete' : 'Remove'}
         onConfirm={() => void confirmDeleteSkill()}
       />
     </div>
@@ -932,15 +910,11 @@ function ClawHubDialog({
       >
         <div className="flex items-center gap-[6px] px-[12px] text-[#757f9c]">
           <IconSkill className="size-[14px] shrink-0" />
-          <DialogTitle className="text-[14px] font-normal leading-none text-[#757f9c]">
-            从开源平台导入技能
-          </DialogTitle>
+          <DialogTitle className="text-[14px] font-normal leading-none text-[#757f9c]">从开源平台导入技能</DialogTitle>
         </div>
 
         <div className="flex flex-col gap-[12px] px-[12px]">
-          <p className="text-[12px] leading-[1.6] text-[#858b9c]">
-            支持开源平台地址、GitHub repo/tree/raw SKILL.md 或 owner/repo 形式。本地 zip 或 Markdown 文件请在编辑页使用「导入 &gt; 选择文件」。
-          </p>
+          <p className="text-[12px] leading-[1.6] text-[#858b9c]">支持开源平台地址、GitHub repo/tree/raw SKILL.md 或 owner/repo 形式。本地 zip 或 Markdown 文件请在编辑页使用「导入 &gt; 选择文件」。</p>
           <input
             autoComplete="off"
             data-1p-ignore="true"
@@ -948,7 +922,7 @@ function ClawHubDialog({
             data-bwignore="true"
             value={source}
             onChange={(event) => onSourceChange(event.target.value)}
-            placeholder="例如 alchaincyf/nuwa-skill 或 https://github.com/owner/repo/tree/main/skill"
+            placeholder="For example alchaincyf/nuwa-skill or https: //github. com/owner/repo/tree/main/skill"
             className="h-[34px] w-full rounded-[10px] border-[0.5px] border-[#e3e7f1] bg-white px-[12px] text-[12px] text-[#17191f] outline-none transition-colors placeholder:text-[#c0c6d4] focus:border-[#18181a]"
           />
         </div>
@@ -959,16 +933,12 @@ function ClawHubDialog({
             disabled={loading}
             onClick={onClose}
             className="h-[32px] w-[80px] rounded-[10px] border-[#e3e7f1] bg-white px-[12px] text-[14px] font-normal text-[#464c5e] hover:border-[#e3e7f1] hover:bg-[#f6f6f6] hover:text-[#18181a]"
-          >
-            取消
-          </UIButton>
+          >取消</UIButton>
           <UIButton
             disabled={loading}
             onClick={onSubmit}
             className="h-[32px] w-[80px] rounded-[10px] bg-[#18181a] px-[12px] text-[14px] font-normal text-white hover:bg-[#303030]"
-          >
-            新增
-          </UIButton>
+          >新增</UIButton>
         </div>
       </DialogContent>
     </Dialog>
@@ -1229,14 +1199,14 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
   const canManageCurrentScope = currentAgent
     ? canManageEmployeeAgent(currentAgent, currentUser)
     : isEnterpriseAdmin(currentUser) && isOverallAgent;
-  const pageTitle = isNew ? '新建空白技能' : '编辑技能';
+  const pageTitle = isNew ? 'New Scratch Skill' : 'Edit Skills';
   const pageDescription = isOverallAgent
     ? (isNew
-      ? '填写技能定义并编辑 SKILL.md，保存后可在右侧运行测试。'
-      : '维护技能广场中的技能定义、文件包和运行测试。')
+      ? 'Complete the Skill Definition and Edit SKILL.md. After Saving, Run a Test on the Right.'
+      : 'Maintain skill definitions, file packages, and runtime tests in the Skill Marketplace.')
     : (isNew
-      ? '为当前数字员工创建技能，填写基本信息并编辑技能文件。'
-      : '维护当前数字员工技能的定义、文件包和运行测试。');
+      ? 'Create a skill for the current employee, complete its basic information, and edit its files.'
+      : 'Maintain the current employee’s skill definition, file package, and runtime tests.');
 
   const load = () => {
     const agentSuffix = agentId ? `&agent_id=${encodeURIComponent(agentId)}` : '';
@@ -1249,7 +1219,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
           if (target) {
             editSkill(target);
           } else if (routeSlug) {
-            notify.error('未找到要编辑的技能');
+            notify.error('The skill to edit was not found.');
           }
         }
       })
@@ -1336,11 +1306,11 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
 
   async function importSkill(): Promise<GeneralSkillRead | null> {
     if (!canManageCurrentScope) {
-      notify.error('只有管理员可以编辑技能广场内容');
+      notify.error('Only administrators can edit Skill Marketplace content.');
       return null;
     }
     if (!markdown.trim()) {
-      notify.warning('请先粘贴或上传 SKILL.md');
+      notify.warning('Paste or Upload SKILL.md First');
       return null;
     }
     setSaving(true);
@@ -1375,7 +1345,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
       void load();
       return row;
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存技能失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to save the skill.');
       return null;
     } finally {
       setSaving(false);
@@ -1425,7 +1395,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
 
   async function setSkillPublished(row: GeneralSkillRead, published: boolean) {
     if (!canManageCurrentScope) {
-      notify.error('只有管理员可以编辑技能广场内容');
+      notify.error('Only administrators can edit Skill Marketplace content.');
       return;
     }
     try {
@@ -1434,9 +1404,9 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
         `/api/enterprise/general-skills/${row.slug}/${published ? 'publish' : 'archive'}?tenant_id=${TENANT_ID}${agentSuffix}`,
       );
       replaceRow(next);
-      notify.success(published ? '已启用技能' : '已停用技能');
+      notify.success(published ? 'Enabled Skill' : 'Disabled Skill');
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : published ? '发布失败' : '下线失败');
+      notify.error(error instanceof Error ? error.message : published ? 'Publish Failed' : 'Unpublish Failed');
     }
   }
 
@@ -1444,7 +1414,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
     const row = deleteSkillTarget;
     if (!row) return;
     if (!canManageCurrentScope) {
-      notify.error('只有管理员可以编辑技能广场内容');
+      notify.error('Only administrators can edit Skill Marketplace content.');
       return;
     }
     const branchMode = !isOverallAgent;
@@ -1463,9 +1433,9 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
           newSkill();
         }
       }
-      notify.success(branchMode ? '已移除技能' : '已删除技能');
+      notify.success(branchMode ? 'Removed Skill' : 'Deleted Skill');
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '删除失败');
+      notify.error(error instanceof Error ? error.message : 'Delete Failed');
     } finally {
       setDeleteSkillTarget(null);
     }
@@ -1547,7 +1517,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
           setAgentImportSourceSkills([]);
         }
       } catch (error) {
-        notify.error(error instanceof Error ? error.message : '加载员工列表失败');
+        notify.error(error instanceof Error ? error.message : 'Failed to load employee list');
       }
     });
   }
@@ -1561,23 +1531,23 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
         `/api/enterprise/general-skills?tenant_id=${TENANT_ID}&agent_id=${encodeURIComponent(sourceAgentId)}`,
       );
       const existingIds = new Set(rows.map((item) => item.id));
-      setAgentImportSourceSkills(sourceRows.filter((item) => item.status === 'published' && !existingIds.has(item.id)));
+      setAgentImportSourceSkills(sourceRows.filter((item) =>item.status === 'published' && !existingIds.has(item.id)));
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载来源技能失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load source skill');
     }
   }
 
   async function submitAgentImportSkills() {
     if (!agentId) {
-      notify.warning('请先选择一个数字员工');
+      notify.warning('Select a Digital Employee First');
       return;
     }
     if (!agentImportSourceAgentId) {
-      notify.warning(agentImportMode === 'plaza' ? '请选择开放广场' : '请选择复制来源');
+      notify.warning(agentImportMode === 'plaza' ? 'Select the Marketplace' : 'Select a Copy Source');
       return;
     }
     if (!agentImportSelectedSkillIds.length) {
-      notify.warning('请选择要复制的技能');
+      notify.warning('Select a skill to copy');
       return;
     }
     setAgentImportLoading(true);
@@ -1600,7 +1570,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
 
   async function importClawHubSource() {
     if (!clawhubSource.trim()) {
-      notify.warning('请输入开源平台地址、GitHub 仓库或 SKILL.md 链接');
+      notify.warning('Enter an Open-Source Platform URL, GitHub Repository, or SKILL.md Link');
       return;
     }
     const controller = new AbortController();
@@ -1616,7 +1586,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
       }, controller.signal);
       if (controller.signal.aborted) return;
       notify.success(`已新增 ${row.name}`);
-      setRows((current) => [row, ...current.filter((item) => item.id !== row.id && item.slug !== row.slug)]);
+      setRows((current) => [row, ...current.filter((item) =>item.id !== row.id && item.slug !== row.slug)]);
       setSelectedSlug(row.slug);
       editSkill(row);
       setClawhubModalOpen(false);
@@ -1626,7 +1596,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
         notify.info('已取消导入');
         return;
       }
-      notify.error(error instanceof Error ? error.message : '从开源平台导入失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to Import from Open-Source Platform');
     } finally {
       if (clawhubAbortRef.current === controller) {
         clawhubAbortRef.current = null;
@@ -1662,7 +1632,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
         notify.info('已取消导入');
         return;
       }
-      notify.error(error instanceof Error ? error.message : '上传技能包失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to Upload Skill Package');
     } finally {
       if (clawhubAbortRef.current === controller) {
         clawhubAbortRef.current = null;
@@ -1702,7 +1672,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
 
   function deleteSkillFile(target: GeneralSkillFile) {
     if (target.path.split('/').pop()?.toLowerCase() === 'skill.md') {
-      notify.warning('SKILL.md 是技能入口，不能删除');
+      notify.warning('SKILL.md is the skill entry point and cannot be deleted.');
       return;
     }
     setDeleteFileTarget(target);
@@ -1728,7 +1698,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
       {
         const normalized = normalizeSkillFilePath(nextPath);
         if (!normalized) {
-          notify.error('文件名不能为空');
+          notify.error('File name cannot be empty.');
           return;
         }
         if (normalized === target.path) {
@@ -1736,7 +1706,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
           return;
         }
         if (skillFiles.some((file) => file.path === normalized)) {
-          notify.error('已存在同名文件');
+          notify.error('A file with the same name already exists');
           return;
         }
         setSkillFiles((current) => current.map((file) => (
@@ -1755,11 +1725,11 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
   async function runSkill() {
     const slug = selectedSkill?.slug;
     if (!slug) {
-      notify.warning('请先导入技能');
+      notify.warning('Import a Skill First');
       return;
     }
     if (!query.trim()) {
-      notify.warning('请输入测试问题');
+      notify.warning('Enter Test Issue');
       return;
     }
     setLoading(true);
@@ -1824,16 +1794,16 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
             completed = true;
             setRunResult(result);
             setLiveResult(null);
-            notify.success('运行完成');
+            notify.success('Run complete');
           }
           if (item.event === 'error') {
-            const text = typeof item.data.message === 'string' ? item.data.message : '运行失败';
+            const text = typeof item.data.message === 'string' ? item.data.message : 'Run Failed';
             completed = true;
             setLiveResult((current) => ({
               ...(current || { skill_slug: slug, execution_trace: [] }),
               stderr: text,
               structured_result: { success: false, error: text },
-              reply: '运行失败',
+              reply: 'Run Failed',
             }));
             notify.error(text);
           }
@@ -1841,17 +1811,17 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
         controller.signal,
       );
       if (!completed) {
-        notify.warning('运行流已结束，但未收到最终结果');
+        notify.warning('The run stream ended without a final result.');
       }
     } catch (error) {
       const text = timedOut
-        ? '技能运行超时，请检查模型或稍后重试。'
-        : error instanceof Error ? error.message : '运行失败';
+        ? 'The Skill Run Timed Out. Check the Model or Try Again Later.'
+        : error instanceof Error ? error.message : 'Run Failed';
       setLiveResult((current) => ({
         ...(current || { skill_slug: slug, execution_trace: [] }),
         stderr: text,
         structured_result: { success: false, error: text },
-        reply: '运行失败',
+        reply: 'Run Failed',
       }));
       notify.error(text);
     } finally {
@@ -1903,7 +1873,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
       notify.success(`已读取 ${nextFiles.length} 个文件${failedCount ? `，跳过 ${failedCount} 个无法读取文件` : ''}`);
     } else {
       setSelectedFilePath(nextFiles[0]?.path || 'SKILL.md');
-      notify.warning('文件夹中没有找到 SKILL.md');
+      notify.warning('SKILL.md was not found in the folder.');
     }
   }
 
@@ -1976,28 +1946,20 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <UIButton variant="outline" className={RETURN_BUTTON_CLASS}>
-          <UploadOutlined className="size-[14px]!" />
-          导入
-        </UIButton>
+          <UploadOutlined className="size-[14px]!" />导入</UIButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
         <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => requestImport('file')}>选择文件</DropdownMenuItem>
         <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => requestImport('folder')}>选择文件夹</DropdownMenuItem>
         {!isOverallAgent && (
           <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => requestAgentImport('plaza')}>
-            <UploadOutlined />
-            从广场复制
-          </DropdownMenuItem>
+            <UploadOutlined />从广场复制</DropdownMenuItem>
         )}
         <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => requestClawHubImport()}>
-          <GithubOutlined />
-          从开源平台导入
-        </DropdownMenuItem>
+          <GithubOutlined />从开源平台导入</DropdownMenuItem>
         {!isOverallAgent && (
           <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => requestAgentImport('employee')}>
-            <TeamOutlined />
-            从数字员工复制技能
-          </DropdownMenuItem>
+            <TeamOutlined />从数字员工复制技能</DropdownMenuItem>
         )}
       </DropdownMenuContent>
     </DropdownMenu>
@@ -2017,32 +1979,26 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
 
       <div className="mt-[20px] mb-[16px] flex flex-wrap justify-end gap-[16px]">
         <UIButton variant="outline" className={RETURN_BUTTON_CLASS} onClick={() => navigate('/enterprise/general-skills')}>
-          <IconArrowRight className="size-3.5 rotate-180" />
-          返回技能
-        </UIButton>
+          <IconArrowRight className="size-3.5 rotate-180" />返回技能</UIButton>
         {!isNew && canManageCurrentScope && (
           <UIButton variant="outline" className={RETURN_BUTTON_CLASS} onClick={() => navigate('/enterprise/general-skills/new')}>
-            <PlusOutlined />
-            新建技能
-          </UIButton>
+            <PlusOutlined />新建技能</UIButton>
         )}
         {importMenu}
         {canManageCurrentScope && (
-          <UIButton disabled={saving} className={PRIMARY_BUTTON_CLASS} onClick={() => void importSkill()}>
-            保存
-          </UIButton>
+          <UIButton disabled={saving} className={PRIMARY_BUTTON_CLASS} onClick={() => void importSkill()}>保存</UIButton>
         )}
       </div>
 
       <div className="grid grid-cols-1 gap-[20px] xl:grid-cols-2 xl:grid-rows-[auto_minmax(0,1fr)] xl:items-stretch">
-          <SectionCard title="基本信息">
+          <SectionCard title="Basic Information">
             <div className="grid grid-cols-1 gap-[16px] md:grid-cols-2">
-              <Field label="技能名称">
+              <Field label="Skill Name">
                 <Input
                   value={skillName}
                   onChange={(event) => setSkillName(event.target.value)}
                   disabled={!canManageCurrentScope}
-                  placeholder="例如 天气查询、代码审查"
+                  placeholder="For example Weather Query, Code Review"
                 />
               </Field>
               <Field label="Slug">
@@ -2053,7 +2009,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
                     setSkillSlug(event.target.value);
                   }}
                   disabled={!canManageCurrentScope || Boolean(editingSlug)}
-                  placeholder={editingSlug ? '创建后不可修改' : '用于路由和接口路径，例如 weather-zh'}
+                  placeholder={editingSlug ? '创建后不可修改' : 'Used for routing and endpoint paths, for example: weather-zh.'}
                 />
               </Field>
               <Field label="描述">
@@ -2061,15 +2017,15 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
                   value={skillDescription}
                   onChange={(event) => setSkillDescription(event.target.value)}
                   disabled={!canManageCurrentScope}
-                  placeholder="用于员工选择技能时的说明"
+                  placeholder="Description Shown When Employees Select This Skill"
                 />
               </Field>
-              <Field label="主页链接">
+              <Field label="Home Page">
                 <Input
                   value={skillHomepage}
                   onChange={(event) => setSkillHomepage(event.target.value)}
                   disabled={!canManageCurrentScope}
-                  placeholder="可选，参考文档或项目主页"
+                  placeholder="Optional, reference document or project home page"
                 />
               </Field>
             </div>
@@ -2077,7 +2033,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
 
           <SectionCard
             className="xl:col-start-2 xl:row-start-1"
-            title="运行测试"
+            title="Run Test"
             extra={(
               <div className="flex flex-wrap items-center justify-end gap-[8px]">
                 <ModelConfigDropdown
@@ -2089,17 +2045,15 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
                   }}
                 />
                 <UIButton disabled={loading || !selectedSkill?.slug} className={PRIMARY_BUTTON_CLASS} onClick={() => void runSkill()}>
-                  <ExperimentOutlined />
-                  运行
-                </UIButton>
+                  <ExperimentOutlined />运Row</UIButton>
               </div>
             )}
           >
             <div className="flex flex-col gap-[12px]">
-              <Field label="选择技能">
+              <Field label="Select Skills">
                 <UISelect value={selectedSkill?.slug} onValueChange={setSelectedSlug}>
                   <SelectTrigger className={cn(SELECT_TRIGGER_CLASS, 'w-full')}>
-                    <SelectValue placeholder={isNew && !selectedSkill ? '保存后可选择并测试' : '选择技能'} />
+                    <SelectValue placeholder={isNew && !selectedSkill ? 'After saving, can Select and Test' : 'Select Skills'} />
                   </SelectTrigger>
                   <SelectContent>
                     {rows.map((row) => (
@@ -2108,11 +2062,11 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
                   </SelectContent>
                 </UISelect>
               </Field>
-              <Field label="测试问题">
+              <Field label="Test Issue">
                 <Input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="输入要测试的问题"
+                  placeholder="Enter a question to test"
                 />
               </Field>
             </div>
@@ -2186,13 +2140,9 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
                       <ContextMenu.Portal>
                         <ContextMenu.Content className={MENU_CONTENT_CLASS}>
                           <ContextMenu.Item className={MENU_ITEM_CLASS} onSelect={() => renameSkillFile(file)}>
-                            <EditOutlined />
-                            重命名
-                          </ContextMenu.Item>
+                            <EditOutlined />重命名</ContextMenu.Item>
                           <ContextMenu.Item className={MENU_ITEM_DANGER_CLASS} onSelect={() => deleteSkillFile(file)}>
-                            <DeleteOutlined />
-                            删除
-                          </ContextMenu.Item>
+                            <DeleteOutlined />删除</ContextMenu.Item>
                         </ContextMenu.Content>
                       </ContextMenu.Portal>
                     </ContextMenu.Root>
@@ -2200,17 +2150,13 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
                 </div>
                 <div className={SKILL_FILE_TREE_ACTIONS_CLASS}>
                   <UIButton variant="outline" onClick={addSkillFile} className={RETURN_BUTTON_CLASS}>
-                    <IconAdd className="size-[14px]" />
-                    新建文件
-                  </UIButton>
+                    <IconAdd className="size-[14px]" />新建文件</UIButton>
                   <UIButton
                     variant="outline"
                     onClick={deleteSelectedFile}
                     className={DELETE_BUTTON_CLASS}
                   >
-                    <IconTrash className="size-[14px]" />
-                    删除
-                  </UIButton>
+                    <IconTrash className="size-[14px]" />删除</UIButton>
                 </div>
               </aside>
               <section className={SKILL_FILE_PANE_CLASS}>
@@ -2273,31 +2219,28 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
                     <>
                 <section className={SKILL_REPLY_PANEL_CLASS}>
                   <div className={SKILL_SECTION_LABEL_CLASS}>最终回复</div>
-                  <p className={SKILL_REPLY_TEXT_CLASS}>
-                    {activeResult.reply || (loading ? '正在运行技能...' : '暂无回复')}
-                  </p>
+                  <p className={SKILL_REPLY_TEXT_CLASS}>{activeResult.reply || (loading ? '正在运行技能...' : 'No response')}</p>
                 </section>
 
                 <section>
                   <div className={SKILL_SECTION_LABEL_CLASS}>执行流程</div>
                   <div className={SKILL_TRACE_LIST_CLASS}>
-                    {traceItems.map((item, index) => {
+                    {traceItems.map((item, index) =>{
                       const phase = typeof item.phase === 'string' ? item.phase : '';
                       const detail = traceDetail(item);
                       const code = traceItemCode(item);
                       const codeTitle = typeof item.attempt === 'number'
                         ? `第 ${item.attempt} 次 Python runner`
                         : 'Python runner';
-                      return (
-                        <div className={SKILL_TRACE_ITEM_CLASS} key={`${phase || 'phase'}-${index}`}>
+                      return (<div className={SKILL_TRACE_ITEM_CLASS} key={`${phase || 'phase'}-${index}`}>
                           <div className={SKILL_TRACE_DOT_CLASS} />
                           <div className={SKILL_TRACE_ITEM_BODY_CLASS}>
-                            <div className={SKILL_TRACE_TITLE_CLASS}>{PHASE_LABELS[phase] || String(item.message || phase || '执行')}</div>
+                            <div className={SKILL_TRACE_TITLE_CLASS}>{PHASE_LABELS[phase] || String(item.message || phase || 'Execute')}</div>
                             <div className={SKILL_TRACE_MESSAGE_CLASS}>{String(item.message || '')}</div>
                             {detail && (
                               <RunCodePanel
                                 className="mt-2"
-                                title={phase === 'code_finished' ? '查看执行结果' : phase === 'stdout_chunk' ? '查看运行输出' : '查看详情'}
+                                title={phase === 'code_finished' ? 'View Execution Result' : phase === 'stdout_chunk' ? 'View Run Output' : 'View Details'}
                                 code={detail}
                                 language={codeLanguage(detail)}
                                 defaultOpen={phase === 'code_finished' || phase === 'code_timeout'}
@@ -2330,12 +2273,12 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
                     />
                     <RunCodePanel
                       title="stdout"
-                      code={formatJson(activeResult.stdout) || '无 stdout'}
+                      code={formatJson(activeResult.stdout) || 'No stdout'}
                       language={codeLanguage(formatJson(activeResult.stdout), 'text')}
                     />
                     <RunCodePanel
                       title="stderr"
-                      code={formatJson(activeResult.stderr) || '无 stderr'}
+                      code={formatJson(activeResult.stderr) || 'No stderr'}
                       language={codeLanguage(formatJson(activeResult.stderr), 'text')}
                     />
                   </div>
@@ -2345,9 +2288,7 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
                 })()}
               </div>
             ) : (
-              <div className="flex min-h-[560px] flex-1 flex-col items-center justify-center gap-[8px] text-center text-[13px] text-muted-foreground xl:min-h-0">
-                运行后将在这里显示回复、执行流程、代码和输出
-              </div>
+              <div className="flex min-h-[560px] flex-1 flex-col items-center justify-center gap-[8px] text-center text-[13px] text-muted-foreground xl:min-h-0">运行后将在这里显示回复、执行流程、代码和输出</div>
             )}
           </SectionCard>
       </div>
@@ -2363,14 +2304,14 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
         open={agentImportOpen}
         loading={agentImportLoading}
         icon={<IconSkill className="size-[14px] shrink-0" />}
-        title={agentImportMode === 'plaza' ? '从广场复制技能' : '从数字员工复制技能'}
-        sourcePlaceholder={agentImportMode === 'plaza' ? '选择开放广场' : '选择复制来源'}
+        title={agentImportMode === 'plaza' ? 'Copy skills from Marketplace' : 'Copy skills from a digital employee'}
+        sourcePlaceholder={agentImportMode === 'plaza' ? 'Select Marketplace' : 'Select Copy Source'}
         sources={agentImportMode === 'plaza'
-          ? openGalleryImportSourceOptions(agentImportAgents, '开放广场')
+          ? openGalleryImportSourceOptions(agentImportAgents, 'Marketplace')
           : visibleEmployeeAgents(agentImportAgents, currentUser, { activeOnly: true, excludeAgentId: agentId })
             .map((item) => ({ value: item.id, label: item.name }))}
         sourceId={agentImportSourceAgentId}
-        itemsLabel="选择技能"
+        itemsLabel="Select Skills"
         items={agentImportSourceSkills.map((item) => ({
           id: item.id,
           label: (
@@ -2381,10 +2322,10 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
           ),
         }))}
         selectedIds={agentImportSelectedSkillIds}
-        emptyText="没有可复制的技能"
+        emptyText="No skills are available to copy."
         note={agentImportMode === 'plaza'
-          ? '从开放广场复制可用技能；不会覆盖当前编辑区内容。'
-          : '从数字员工复制可用技能；不会覆盖当前编辑区内容。'}
+          ? 'Copy an available skill from the Marketplace without overwriting the current editor content.'
+          : 'Copy an available skill from another digital employee without overwriting the current editor content.'}
         onSourceChange={(value) => {
           setAgentImportSourceAgentId(value);
           void loadAgentImportSourceSkills(value);
@@ -2397,11 +2338,11 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
       <ConfirmDialog
         open={Boolean(deleteSkillTarget)}
         onOpenChange={(open) => !open && setDeleteSkillTarget(null)}
-        title={deleteSkillTarget ? `${isOverallAgent ? '删除' : '移除'}技能「${deleteSkillTarget.name}」？` : ''}
+        title={deleteSkillTarget ? `${isOverallAgent ? 'Delete' : 'Remove'}技能「${deleteSkillTarget.name}」？` : ''}
         description={isOverallAgent
-          ? '删除后该技能不会再出现在组织技能库中，此操作不可撤销。'
-          : '这只会在当前数字员工中隐藏该技能；开放广场和其他数字员工仍然保留。'}
-        confirmText={isOverallAgent ? '删除' : '移除'}
+          ? 'This skill will no longer appear in the organization skill library. This action cannot be undone.'
+          : 'This only hides the skill for the current employee. The Marketplace and other employees keep it.'}
+        confirmText={isOverallAgent ? 'Delete' : 'Remove'}
         onConfirm={() => void runDeleteSkill()}
       />
 
@@ -2409,8 +2350,8 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
         open={Boolean(deleteFileTarget)}
         onOpenChange={(open) => !open && setDeleteFileTarget(null)}
         title={deleteFileTarget ? `删除文件「${deleteFileTarget.path}」？` : ''}
-        description="删除后需要重新导入或手动新建该文件。"
-        confirmText="删除"
+        description="After deletion, re-import or manually recreate this file."
+        confirmText="Delete"
         onConfirm={runDeleteFile}
       />
 
@@ -2419,42 +2360,30 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
         onOpenChange={(open) => { if (!open) { setImportPrepareOpen(false); importPrepareActionRef.current = null; } }}
       >
         <DialogContent aria-describedby={undefined} className="flex w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden rounded-[16px] p-0 sm:max-w-[460px]">
-          <DialogTitle className="border-b border-border px-[24px] py-[16px] text-[16px] font-semibold text-foreground">
-            导入新技能前是否保存当前技能？
-          </DialogTitle>
-          <p className="px-[24px] py-[16px] text-[13px] leading-[20px] text-[#4f5669]">
-            你正在编辑现有技能。导入会进入新建状态，不会覆盖当前技能。
-          </p>
+          <DialogTitle className="border-b border-border px-[24px] py-[16px] text-[16px] font-semibold text-foreground">导入新技能前是否保存当前技能？</DialogTitle>
+          <p className="px-[24px] py-[16px] text-[13px] leading-[20px] text-[#4f5669]">你正在编辑现有技能。导入会进入新建状态，不会覆盖当前技能。</p>
           <div className="flex items-center justify-end gap-[8px] bg-background px-[24px] py-[12px]">
             <UIButton
               variant="outline"
               onClick={() => { setImportPrepareOpen(false); importPrepareActionRef.current = null; }}
               className="h-[32px] rounded-[10px] border-[#e3e7f1] bg-white px-[14px] text-[14px] font-normal text-[#464c5e] hover:border-[#e3e7f1] hover:bg-[#f6f6f6] hover:text-[#18181a]"
-            >
-              取消
-            </UIButton>
+            >取消</UIButton>
             <UIButton
               variant="outline"
               onClick={() => void confirmImportPrepareSkip()}
               className="h-[32px] rounded-[10px] border-[#e3e7f1] bg-white px-[14px] text-[14px] font-normal text-[#464c5e] hover:border-[#e3e7f1] hover:bg-[#f6f6f6] hover:text-[#18181a]"
-            >
-              不保存，继续导入
-            </UIButton>
+            >不保存，继续导入</UIButton>
             <UIButton
               onClick={() => void confirmImportPrepareSave()}
               className="h-[32px] rounded-[10px] bg-[#18181a] px-[14px] text-[14px] font-normal text-white hover:bg-[#303030]"
-            >
-              保存并发布
-            </UIButton>
+            >保存并发布</UIButton>
           </div>
         </DialogContent>
       </Dialog>
 
       <Dialog open={Boolean(renameTarget)} onOpenChange={(open) => { if (!open) setRenameTarget(null); }}>
         <DialogContent aria-describedby={undefined} className="flex w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden rounded-[16px] p-0 sm:max-w-[420px]">
-          <DialogTitle className="border-b border-border px-[24px] py-[16px] text-[16px] font-semibold text-foreground">
-            重命名文件
-          </DialogTitle>
+          <DialogTitle className="border-b border-border px-[24px] py-[16px] text-[16px] font-semibold text-foreground">重命名文件</DialogTitle>
           <div className="px-[24px] py-[16px]">
             <Input
               autoFocus
@@ -2473,15 +2402,11 @@ function GeneralSkillEditorPage({ mode, currentUser, onLogout }: { mode: 'new' |
               variant="outline"
               onClick={() => setRenameTarget(null)}
               className="h-[32px] w-[80px] rounded-[10px] border-[#e3e7f1] bg-white px-[12px] text-[14px] font-normal text-[#464c5e] hover:border-[#e3e7f1] hover:bg-[#f6f6f6] hover:text-[#18181a]"
-            >
-              取消
-            </UIButton>
+            >取消</UIButton>
             <UIButton
               onClick={runRenameFile}
               className="h-[32px] w-[80px] rounded-[10px] bg-[#18181a] px-[12px] text-[14px] font-normal text-white hover:bg-[#303030]"
-            >
-              重命名
-            </UIButton>
+            >重命名</UIButton>
           </div>
         </DialogContent>
       </Dialog>

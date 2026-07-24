@@ -100,21 +100,21 @@ function ScheduledTaskEditorPage({
         setAgentId(row.agent_id);
         setValues(taskToFormValues(row));
       })
-      .catch((error) => notify.error(error instanceof Error ? error.message : '加载定时任务失败'))
+      .catch((error) => notify.error(error instanceof Error ? error.message : 'Failed to load scheduled tasks'))
       .finally(() => setLoading(false));
   }, [isEdit, taskId]);
 
   function validate(): boolean {
     const nextErrors: FormErrors = {};
-    if (!values.title.trim()) nextErrors.title = '请填写任务名称';
-    if (!values.prompt.trim()) nextErrors.prompt = '请填写任务描述';
+    if (!values.title.trim()) nextErrors.title = 'Enter Task Name';
+    if (!values.prompt.trim()) nextErrors.prompt = 'Enter Task Description';
     if (values.schedule_type === 'once') {
-      if (!values.run_at) nextErrors.run_at = '请选择执行时间';
+      if (!values.run_at) nextErrors.run_at = 'Select Execution Time';
     } else if (!values.time) {
-      nextErrors.time = '请填写执行时间';
+      nextErrors.time = 'Enter Execution Time';
     }
     if (values.schedule_type === 'weekly' && !values.weekdays.length) {
-      nextErrors.weekdays = '请选择星期';
+      nextErrors.weekdays = 'Select weekday';
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -123,7 +123,7 @@ function ScheduledTaskEditorPage({
   async function save() {
     if (!validate()) return;
     if (!agentId) {
-      notify.error('请先选择员工');
+      notify.error('Select Employee');
       return;
     }
     const payload = {
@@ -146,14 +146,14 @@ function ScheduledTaskEditorPage({
         isEdit && taskId
           ? await api.put<ScheduledTaskRead>(`/api/enterprise/scheduled-tasks/${taskId}`, payload)
           : await api.post<ScheduledTaskRead>('/api/enterprise/scheduled-tasks', payload);
-      notify.success('定时任务已保存');
+      notify.success('Scheduled Task Saved');
       if (!isEdit) {
         navigate(`/enterprise/scheduled-tasks/${saved.id}/edit`, { replace: true });
       } else {
         setValues(taskToFormValues(saved));
       }
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存定时任务失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to save scheduled tasks');
     } finally {
       setSaving(false);
     }
@@ -176,8 +176,8 @@ function ScheduledTaskEditorPage({
       <AppHeader
         onLogout={onLogout}
         userName={currentUser?.username}
-        title={isEdit ? '编辑定时任务' : '新建空白定时任务'}
-        description="保存后到点会拉起一个新的执行记录，并交给当前员工按 SOP、技能、资料和工具执行。"
+        title={isEdit ? 'Edit Scheduled Tasks' : 'New Scratch Scheduled Task'}
+        description="At the scheduled time, a new execution record is created and assigned to the current employee using its SOPs, skills, knowledge, and tools."
       />
       <div className="flex justify-end gap-[16px] mt-[20px] mb-[16px]">
         <Button
@@ -185,16 +185,12 @@ function ScheduledTaskEditorPage({
           onClick={() => navigate('/enterprise/scheduled-tasks')}
           className="h-8 gap-1 rounded-[10px] border-[0.5px] border-[#e3e7f1] bg-white px-5 text-[12px] font-normal text-[#757f9c] hover:border-[#cbd3e6] hover:bg-white hover:text-[#18181a]"
         >
-          <IconArrowRight className="size-3.5 rotate-180" />
-          返回定时任务
-        </Button>
+          <IconArrowRight className="size-3.5 rotate-180" />返回定时任务</Button>
         <Button
           onClick={() => void save()}
           disabled={saving}
           className="h-8 gap-1 rounded-[10px] bg-[#18181a] px-5 text-[12px] font-normal text-white hover:bg-[#303030]"
-        >
-          保存
-        </Button>
+        >保存</Button>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-[20px] lg:grid-cols-2">
@@ -202,16 +198,14 @@ function ScheduledTaskEditorPage({
           <h3 className={CARD_TITLE_CLASS}>任务说明</h3>
           <div className="flex flex-col gap-[16px]">
             <div className="flex flex-col gap-[6px]">
-              <Label htmlFor="task-title" className={FIELD_LABEL_CLASS}>
-                任务名称
-              </Label>
+              <Label htmlFor="task-title" className={FIELD_LABEL_CLASS}>任务名称</Label>
               <div className="relative">
                 <IconAlarm className="pointer-events-none absolute left-[10px] top-1/2 size-[14px] -translate-y-1/2 text-[#858b9c]" />
                 <Input
                   id="task-title"
                   className={cn('pl-[30px]', errors.title && 'border-destructive')}
                   maxLength={80}
-                  placeholder="例如：每日交付质量复盘"
+                  placeholder="For example: Daily Delivery Quality Review"
                   value={values.title}
                   onChange={(event) => update('title', event.target.value)}
                 />
@@ -220,15 +214,13 @@ function ScheduledTaskEditorPage({
             </div>
 
             <div className="flex flex-col gap-[6px]">
-              <Label htmlFor="task-prompt" className={FIELD_LABEL_CLASS}>
-                每次执行时交给员工的任务
-              </Label>
+              <Label htmlFor="task-prompt" className={FIELD_LABEL_CLASS}>每次执行时交给员工的任务</Label>
               <Textarea
                 id="task-prompt"
                 rows={7}
                 maxLength={10000}
                 className={cn(errors.prompt && 'border-destructive')}
-                placeholder="描述员工每次执行时需要做什么，可以包含拆解要求、输出格式和注意事项。"
+                placeholder="Describe what the employee should do each run, including breakdown requirements, output format, and notes."
                 value={values.prompt}
                 onChange={(event) => update('prompt', event.target.value)}
               />
@@ -245,13 +237,11 @@ function ScheduledTaskEditorPage({
             </div>
 
             <div className="flex flex-col gap-[6px]">
-              <Label htmlFor="task-description" className={FIELD_LABEL_CLASS}>
-                内部备注
-              </Label>
+              <Label htmlFor="task-description" className={FIELD_LABEL_CLASS}>内部备注</Label>
               <Textarea
                 id="task-description"
                 rows={3}
-                placeholder="可选，用于说明这个定时任务的来源和目的"
+                placeholder="Optional. Describe the source and purpose of this scheduled task."
                 value={values.description || ''}
                 onChange={(event) => update('description', event.target.value)}
               />
@@ -263,9 +253,7 @@ function ScheduledTaskEditorPage({
           <h3 className={CARD_TITLE_CLASS}>唤醒计划</h3>
           <div className="flex flex-col gap-[16px]">
             <div className="flex items-center justify-between">
-              <Label htmlFor="task-status" className={FIELD_LABEL_CLASS}>
-                启用状态
-              </Label>
+              <Label htmlFor="task-status" className={FIELD_LABEL_CLASS}>启用状态</Label>
               <div className="flex items-center gap-[8px]">
                 <Switch
                   id="task-status"
@@ -273,7 +261,7 @@ function ScheduledTaskEditorPage({
                   onCheckedChange={(checked) => update('status', checked ? 'active' : 'paused')}
                 />
                 <span className="text-[13px] text-[#858b9c]">
-                  {values.status !== 'paused' ? '启用' : '暂停'}
+                  {values.status !== 'paused' ? 'Enable' : 'Pause'}
                 </span>
               </div>
             </div>
@@ -300,9 +288,7 @@ function ScheduledTaskEditorPage({
 
             {scheduleType === 'once' ? (
               <div className="flex flex-col gap-[6px]">
-                <Label htmlFor="task-run-at" className={FIELD_LABEL_CLASS}>
-                  执行时间
-                </Label>
+                <Label htmlFor="task-run-at" className={FIELD_LABEL_CLASS}>执行时间</Label>
                 <Input
                   id="task-run-at"
                   type="datetime-local"
@@ -314,9 +300,7 @@ function ScheduledTaskEditorPage({
               </div>
             ) : (
               <div className="flex flex-col gap-[6px]">
-                <Label htmlFor="task-time" className={FIELD_LABEL_CLASS}>
-                  执行时间
-                </Label>
+                <Label htmlFor="task-time" className={FIELD_LABEL_CLASS}>执行时间</Label>
                 <Input
                   id="task-time"
                   type="time"
@@ -353,9 +337,7 @@ function ScheduledTaskEditorPage({
 
             {scheduleType === 'monthly' && (
               <div className="flex flex-col gap-[6px]">
-                <Label htmlFor="task-day" className={FIELD_LABEL_CLASS}>
-                  每月几号
-                </Label>
+                <Label htmlFor="task-day" className={FIELD_LABEL_CLASS}>每月几号</Label>
                 <Input
                   id="task-day"
                   type="number"
@@ -369,14 +351,12 @@ function ScheduledTaskEditorPage({
             )}
 
             <div className="flex flex-col gap-[6px]">
-              <Label htmlFor="task-max-runs" className={FIELD_LABEL_CLASS}>
-                最大运行次数
-              </Label>
+              <Label htmlFor="task-max-runs" className={FIELD_LABEL_CLASS}>最大运行次数</Label>
               <Input
                 id="task-max-runs"
                 type="number"
                 min={1}
-                placeholder="不填为无限制"
+                placeholder="Leave blank as No limit"
                 value={values.max_runs ?? ''}
                 onChange={(event) =>
                   update('max_runs', event.target.value ? Number(event.target.value) : undefined)
@@ -384,9 +364,7 @@ function ScheduledTaskEditorPage({
               />
             </div>
 
-            <div className="rounded-[12px] border border-[#eef0f4] bg-[#fafbfc] px-[14px] py-[12px] text-[13px] leading-[1.6] text-[#858b9c]">
-              默认使用 forbid 并发策略：上一轮未结束时跳过本次唤醒，避免同一员工重复处理同一批任务。
-            </div>
+            <div className="rounded-[12px] border border-[#eef0f4] bg-[#fafbfc] px-[14px] py-[12px] text-[13px] leading-[1.6] text-[#858b9c]">默认使用 forbid 并发策略：上一轮未结束时跳过本次唤醒，避免同一员工重复处理同一批任务。</div>
           </div>
         </section>
       </div>

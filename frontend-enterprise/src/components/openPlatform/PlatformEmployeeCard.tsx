@@ -18,7 +18,7 @@ export type PlatformEmployeeCardProps = {
   description: ReactNode;
   /** Bottom metric segments (资料 / 技能 / SOP …). */
   stats: PlatformStat[];
-  onOpen?: () => void;
+  onOpen?: () =>void;
   className?: string;
 };
 
@@ -37,8 +37,7 @@ export default function PlatformEmployeeCard({
   onOpen,
   className,
 }: PlatformEmployeeCardProps) {
-  return (
-    <button
+  return (<button
       type="button"
       onClick={onOpen}
       className={cn(
@@ -62,7 +61,7 @@ export default function PlatformEmployeeCard({
                     className={cn('size-[4px] shrink-0 rounded-full', online ? 'bg-[#22c55e]' : 'bg-[#9ca3af]')}
                     aria-hidden="true"
                   />
-                  <span className="text-[8px] text-[#757f9c]">{online ? '在线' : '下线'}</span>
+                  <span className="text-[8px] text-[#757f9c]">{online ? 'Online' : 'Unpublish'}</span>
                 </span>
               </span>
             </div>

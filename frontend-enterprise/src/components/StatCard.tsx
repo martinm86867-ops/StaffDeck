@@ -14,7 +14,7 @@ const VALUE_CLASS: Record<StatCardTone, string> = {
   green: 'text-[#2cb360]',
   red: 'text-[#d20b0b]',
 };
-const LABEL_CLASS: Record<StatCardTone, string> = {
+const LABEL_CLASS: Record<StatCardTone, string>= {
   default: 'text-[#464c5e]',
   green: 'text-[#2cb360]',
   red: 'text-[#d20b0b]',
@@ -36,8 +36,7 @@ export type StatCardProps = {
  * a rounded tinted surface with a large value and a trailing label.
  */
 export function StatCard({ value, label, tone = 'default', valueClassName, className }: StatCardProps) {
-  return (
-    <div
+  return (<div
       className={cn(
         'flex h-[70px] flex-1 basis-[180px] items-center rounded-[14px] px-[24px] py-[8px]',
         SURFACE_CLASS[tone],

@@ -56,7 +56,7 @@ export default function EmployeeGalleryPage({
       const rows = await api.get<AgentProfileRead[]>(`/api/enterprise/agents?tenant_id=${TENANT_ID}`);
       setAgents(rows);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载员工失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load employee');
     } finally {
       setLoading(false);
     }
@@ -113,7 +113,7 @@ export default function EmployeeGalleryPage({
       }
       navigate(`/workspace/chat/draft/${row.id}`);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '发起对话失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to Start Conversation');
     } finally {
       setStartingAgentId(null);
     }
@@ -126,11 +126,11 @@ export default function EmployeeGalleryPage({
         status,
         metadata: row.metadata || {},
       });
-      notify.success(status === 'active' ? '员工已上线' : '员工已下线');
+      notify.success(status === 'active' ? 'Employee Online' : 'Employee Offline');
       await load();
       window.dispatchEvent(new Event('ultrarag-enterprise-agent-scope-refresh'));
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '更新员工状态失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to update employee status');
     }
   }
 
@@ -146,11 +146,11 @@ export default function EmployeeGalleryPage({
         tenant_id: TENANT_ID,
         metadata,
       });
-      notify.success(published ? '已发布到广场' : '已从广场下架');
+      notify.success(published ? 'Publish to Marketplace' : 'Unpublished from Marketplace');
       await load();
       window.dispatchEvent(new Event('ultrarag-enterprise-agent-scope-refresh'));
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '更新广场状态失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to update marketplace status');
     }
   }
 
@@ -171,12 +171,12 @@ export default function EmployeeGalleryPage({
           window.dispatchEvent(new CustomEvent('ultrarag-enterprise-agent-scope-change', { detail: { agentId: '' } }));
         }
       }
-      notify.success('员工已删除');
+      notify.success('Employee Deleted');
       setDeleteTarget(null);
       await load();
       window.dispatchEvent(new Event('ultrarag-enterprise-agent-scope-refresh'));
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '删除员工失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to delete employee');
     } finally {
       setDeleting(false);
     }
@@ -187,16 +187,16 @@ export default function EmployeeGalleryPage({
   }
 
   const galleryTabs: UnderlineTabItem<GalleryScope>[] = [
-    { value: 'all', label: '所有员工' },
-    { value: 'mine', label: '我的数字员工' },
-    { value: 'gallery', label: '数字员工广场' },
+    { value: 'all', label: 'All Employees' },
+    { value: 'mine', label: 'My Digital Employees' },
+    { value: 'gallery', label: 'Digital Employee Marketplace' },
   ];
 
   const hasSearchTerm = Boolean(searchTerm.trim());
-  const emptyText = hasSearchTerm ? '没有匹配的数字员工' : '暂无数字员工';
+  const emptyText = hasSearchTerm ? 'No Matching Digital Employees' : 'No digital employees';
   const emptyDescription = hasSearchTerm
-    ? '换个关键词，或切换员工分类再试试'
-    : '当前分类还没有可用员工';
+    ? 'Try another keyword or switch the employee category.'
+    : 'Current Category No available Employee';
 
   return (
     <div className="min-h-full box-border px-[48px] pt-[32px] pb-[43px] max-[900px]:px-[16px]" aria-busy={loading}>
@@ -213,8 +213,8 @@ export default function EmployeeGalleryPage({
               data-bwignore="true"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="搜索"
-              aria-label="搜索数字员工"
+              placeholder="Search"
+              aria-label="Search Digital Employee"
               className="min-w-0 flex-1 border-0 bg-transparent text-[14px] text-[#18181A] outline-none placeholder:text-[#757F9C]"
             />
           </div>
@@ -223,7 +223,7 @@ export default function EmployeeGalleryPage({
 
       <UnderlineTabs
         className="mt-[36px] mb-[16px] max-[560px]:w-full"
-        aria-label="数字员工分类"
+        aria-label="Digital Employee Category"
         value={scope}
         onChange={setScope}
         items={galleryTabs}

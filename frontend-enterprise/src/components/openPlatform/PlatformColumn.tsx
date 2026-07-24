@@ -21,8 +21,8 @@ export type PlatformColumnProps = {
   isEmpty?: boolean;
   /** Text for the empty placeholder. */
   emptyText?: string;
-  /** Fired when the "查看全部" button is pressed. */
-  onViewAll?: () => void;
+  /** Fired when the "View All" button is pressed. */
+  onViewAll?: () =>void;
   /** The column's cards. */
   children?: ReactNode;
   className?: string;
@@ -32,7 +32,7 @@ export type PlatformColumnProps = {
  * Shared shell for a single 开放广场 column. It captures the parts that repeat
  * across all five modules (数字员工 / 知识库 / 技能 / SOP / 工具): the icon+title
  * header with a count, the filter chip row, the divider, the card list (or an
- * empty placeholder) and the "查看全部" footer button. Each module only supplies
+ * empty placeholder) and the "View All" footer button. Each module only supplies
  * its own cards via `children`.
  */
 export default function PlatformColumn({
@@ -43,13 +43,12 @@ export default function PlatformColumn({
   filters,
   loading = false,
   isEmpty = false,
-  emptyText = '暂无开放内容',
+  emptyText = 'No published content',
   onViewAll,
   children,
   className,
 }: PlatformColumnProps) {
-  return (
-    <section
+  return (<section
       className={cn(
         'flex h-full min-h-0 w-full min-w-[180px] flex-col items-center gap-[10px] rounded-[14px] border-[0.5px] border-[#e3e7f1] px-[12px] py-[14px]',
         '',
@@ -100,9 +99,7 @@ export default function PlatformColumn({
                 <p className="mt-[12px] text-[13px] font-medium leading-[19px] text-[#7f879a]">
                   {emptyText}
                 </p>
-                <p className="mt-[4px] text-[10px] leading-[16px] text-[#a7adbb]">
-                  发布内容后会在这里展示
-                </p>
+                <p className="mt-[4px] text-[10px] leading-[16px] text-[#a7adbb]">发布内容后会在这里展示</p>
               </div>
             </div>
           ) : (
@@ -119,9 +116,7 @@ export default function PlatformColumn({
             type="button"
             onClick={onViewAll}
             className="flex w-[120px] shrink-0 items-center justify-center gap-[2px] rounded-[10px] border-[0.5px] border-[#e3e7f1] bg-white px-[20px] py-[8px] text-[12px] text-[#757f9c] transition-colors hover:text-[#18181a]"
-          >
-            查看全部
-            <IconChevronDown className="size-[14px] shrink-0 -rotate-90" />
+          >查看全部<IconChevronDown className="size-[14px] shrink-0 -rotate-90" />
           </button>
         </>
       )}

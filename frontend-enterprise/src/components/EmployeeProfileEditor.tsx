@@ -37,9 +37,9 @@ type EmployeeProfileFormValues = {
   publishedToGallery: boolean;
 };
 
-const STYLE_OPTIONS = ['目标明确', '证据优先', '动作可追溯', '事实先行', '流程推进', '风险克制', '及时追问'];
-const EXPERTISE_OPTIONS = ['业务问答', 'SOP 执行', '工具调用', '代码检索', '报销核对', '事务跟进', '资料维护'];
-const WORK_MODE_OPTIONS = ['识别意图', '补齐信息', '调用 SOP', '查询资料', '执行并复盘', '确认后执行', '必要时转人工'];
+const STYLE_OPTIONS = ['Clear Objective', 'Evidence First', 'Traceable Actions', 'Facts First', 'Workflow Progress', 'Risk-aware', 'Ask Follow-up Promptly'];
+const EXPERTISE_OPTIONS = ['Business Q&A', 'SOP Execution', 'Tool Call', 'Code Search', 'Expense Verification', 'Task Follow-Up', 'Knowledge Maintenance'];
+const WORK_MODE_OPTIONS = ['Identify Intent', 'Complete Information', 'Call SOP', 'Search Knowledge', 'Execute and Review', 'Execute after Confirmation', 'Hand Off to a Human When Needed'];
 
 const BLANK_FORM: EmployeeProfileFormValues = {
   name: '',
@@ -78,7 +78,7 @@ export default function EmployeeProfileEditor({
     if (!open || !agent) return;
     setForm({
       name: employeeDisplayName(agent),
-      roleName: profile.roleName === '待补充岗位' ? '' : profile.roleName,
+      roleName: profile.roleName === 'Role Not Set' ? '' : profile.roleName,
       onboardedAt: profile.onboardedAt === '-' ? new Date().toISOString().slice(0, 10) : profile.onboardedAt,
       description: agent.description || '',
       personaPrompt: agent.persona_prompt || '',
@@ -94,7 +94,7 @@ export default function EmployeeProfileEditor({
   async function save() {
     if (!agent) return;
     if (!form.name.trim()) {
-      notify.error('请输入数字员工姓名');
+      notify.error('Enter Digital Employee Name');
       return;
     }
     setSaving(true);
@@ -103,7 +103,7 @@ export default function EmployeeProfileEditor({
       const metadata: Record<string, unknown> = {
         ...(agent.metadata || {}),
         blank_onboarding: false,
-        role_name: form.roleName.trim() || '待补充岗位',
+        role_name: form.roleName.trim() || 'Role Not Set',
         onboarded_at: form.onboardedAt || new Date().toISOString().slice(0, 10),
         system_prompt_summary: form.systemPromptSummary.trim(),
         work_styles: compactTags(form.workStyles),
@@ -128,12 +128,12 @@ export default function EmployeeProfileEditor({
         status: form.status,
         metadata,
       });
-      notify.success('数字员工档案已更新');
+      notify.success('Digital Employee Profile Updated');
       onSaved?.(saved);
       onClose();
       window.dispatchEvent(new Event('ultrarag-enterprise-agent-scope-refresh'));
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存数字员工档案失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to save digital employee profile');
     } finally {
       setSaving(false);
     }
@@ -145,9 +145,7 @@ export default function EmployeeProfileEditor({
         aria-describedby={undefined}
         className="employee-profile-modal flex max-h-[calc(100dvh-4rem)] w-[calc(100%-2rem)] flex-col gap-[16px] overflow-hidden rounded-[14px] px-[20px] py-[16px] sm:max-w-[860px]"
       >
-        <DialogTitle className="px-[12px] text-[14px] font-normal leading-none text-[#757f9c]">
-          {agent ? `编辑数字员工档案：${employeeDisplayName(agent)}` : '编辑数字员工档案'}
-        </DialogTitle>
+        <DialogTitle className="px-[12px] text-[14px] font-normal leading-none text-[#757f9c]">{agent ? `编辑数字员工档案：${employeeDisplayName(agent)}` : 'Edit Digital Employee Profile'}</DialogTitle>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-[12px]">
           <div className="employee-profile-editor">
@@ -155,7 +153,7 @@ export default function EmployeeProfileEditor({
               <EmployeeAvatar agent={agent} size={92} />
               <div>
                 <span className="m-0 block text-[12px] text-muted-foreground">数字员工档案</span>
-                <h4 className="mt-[4px] mb-[6px] text-[18px] font-semibold text-[#18181a]">{agent ? employeeDisplayName(agent) : '数字员工'}</h4>
+                <h4 className="mt-[4px] mb-[6px] text-[18px] font-semibold text-[#18181a]">{agent ? employeeDisplayName(agent) : 'Digital Employee'}</h4>
                 <span className="m-0 block text-[12px] text-muted-foreground">{profile.roleName}</span>
               </div>
               <span className="employee-profile-preview-icon"><IdcardOutlined /></span>
@@ -163,16 +161,16 @@ export default function EmployeeProfileEditor({
 
             <div className="employee-profile-form flex flex-col gap-[14px]">
               <div className="employee-profile-form-grid">
-                <LabeledField label="数字员工姓名">
-                  <Input value={form.name} placeholder="例如：默认员工" onChange={(event) => update({ name: event.target.value })} />
+                <LabeledField label="Digital Employee Name">
+                  <Input value={form.name} placeholder="For example: Default Employee" onChange={(event) => update({ name: event.target.value })} />
                 </LabeledField>
-                <LabeledField label="岗位">
-                  <Input value={form.roleName} placeholder="例如：研发" onChange={(event) => update({ roleName: event.target.value })} />
+                <LabeledField label="Role">
+                  <Input value={form.roleName} placeholder="For example: R&D" onChange={(event) => update({ roleName: event.target.value })} />
                 </LabeledField>
-                <LabeledField label="入职时间">
+                <LabeledField label="Start Date">
                   <Input type="date" value={form.onboardedAt} onChange={(event) => update({ onboardedAt: event.target.value })} />
                 </LabeledField>
-                <LabeledField label="工作状态">
+                <LabeledField label="Work Status">
                   <Select value={form.status} onValueChange={(value) => update({ status: value as 'active' | 'archived' })}>
                     <SelectTrigger className={`${SELECT_TRIGGER_CLASS} w-full`}>
                       <SelectValue />
@@ -186,33 +184,31 @@ export default function EmployeeProfileEditor({
               </div>
 
               <LabeledField label="岗位描述">
-                <Textarea rows={3} value={form.description} placeholder="概括这个数字员工的岗位边界、服务风格和执行重点" onChange={(event) => update({ description: event.target.value })} />
+                <Textarea rows={3} value={form.description} placeholder="Summarize this employee’s role boundaries, service style, and execution priorities." onChange={(event) => update({ description: event.target.value })} />
               </LabeledField>
-              <LabeledField label="看板摘要">
-                <Textarea rows={2} value={form.systemPromptSummary} placeholder="用于数字员工档案页顶部展示的 system prompt 摘要" onChange={(event) => update({ systemPromptSummary: event.target.value })} />
+              <LabeledField label="Dashboard Summary">
+                <Textarea rows={2} value={form.systemPromptSummary} placeholder="System prompt summary shown at the top of the digital employee profile" onChange={(event) => update({ systemPromptSummary: event.target.value })} />
               </LabeledField>
-              <LabeledField label="岗位执行约束">
-                <Textarea rows={4} value={form.personaPrompt} placeholder="员工在对话中的角色、人设、回复风格和执行边界" onChange={(event) => update({ personaPrompt: event.target.value })} />
+              <LabeledField label="Role Execution Constraints">
+                <Textarea rows={4} value={form.personaPrompt} placeholder="The employee’s role, persona, response style, and execution boundaries in conversations." onChange={(event) => update({ personaPrompt: event.target.value })} />
               </LabeledField>
 
               <div className="employee-profile-form-grid is-tags">
-                <LabeledField label="掌握方向">
-                  <TagsField value={form.expertiseTags} options={EXPERTISE_OPTIONS} placeholder="输入后回车添加" onChange={(next) => update({ expertiseTags: next })} />
+                <LabeledField label="Focus Areas">
+                  <TagsField value={form.expertiseTags} options={EXPERTISE_OPTIONS} placeholder="Press Enter to add" onChange={(next) => update({ expertiseTags: next })} />
                 </LabeledField>
-                <LabeledField label="工作风格">
-                  <TagsField value={form.workStyles} options={STYLE_OPTIONS} placeholder="输入后回车添加" onChange={(next) => update({ workStyles: next })} />
+                <LabeledField label="Work Style">
+                  <TagsField value={form.workStyles} options={STYLE_OPTIONS} placeholder="Press Enter to add" onChange={(next) => update({ workStyles: next })} />
                 </LabeledField>
-                <LabeledField label="工作模式">
-                  <TagsField value={form.workModes} options={WORK_MODE_OPTIONS} placeholder="输入后回车添加" onChange={(next) => update({ workModes: next })} />
+                <LabeledField label="Work Mode">
+                  <TagsField value={form.workModes} options={WORK_MODE_OPTIONS} placeholder="Press Enter to add" onChange={(next) => update({ workModes: next })} />
                 </LabeledField>
               </div>
 
               <div className="employee-profile-publish">
                 <div>
                   <strong className="text-[13px] text-[#18181a]">发布到广场</strong>
-                  <p className="m-0 mt-[4px] text-[12px] text-muted-foreground">
-                    开启后，其他账号可以在对话端和数字员工广场中选择这个员工。
-                  </p>
+                  <p className="m-0 mt-[4px] text-[12px] text-muted-foreground">开启后，其他账号可以在对话端和数字员工广场中选择这个员工。</p>
                 </div>
                 <Switch checked={form.publishedToGallery} onCheckedChange={(next) => update({ publishedToGallery: next })} />
               </div>
@@ -226,16 +222,12 @@ export default function EmployeeProfileEditor({
             disabled={saving}
             onClick={onClose}
             className="h-[32px] w-[80px] rounded-[10px] border-[#e3e7f1] bg-white px-[12px] text-[14px] font-normal text-[#464c5e] hover:border-[#e3e7f1] hover:bg-[#f6f6f6] hover:text-[#18181a]"
-          >
-            取消
-          </UIButton>
+          >取消</UIButton>
           <UIButton
             disabled={saving}
             onClick={() => void save()}
             className="h-[32px] w-[80px] rounded-[10px] bg-[#18181a] px-[12px] text-[14px] font-normal text-white hover:bg-[#303030]"
-          >
-            保存
-          </UIButton>
+          >保存</UIButton>
         </div>
       </DialogContent>
     </Dialog>

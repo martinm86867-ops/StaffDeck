@@ -78,7 +78,7 @@ export default function MemoriesTab({
       const result = await api.get<MemoryRead[]>(`/api/enterprise/memories?${params.toString()}`);
       setRows(result);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '查询失败');
+      notify.error(error instanceof Error ? error.message : 'Query Failed');
     } finally {
       setLoading(false);
     }
@@ -111,11 +111,11 @@ export default function MemoriesTab({
         map.set(row.user_id, row.username || row.user_id);
       }
     });
-    return Array.from(map.entries()).map(([user_id, label]) => ({ user_id, label }));
+    return Array.from(map.entries()).map(([user_id, label]) =>({ user_id, label }));
   }, [rows]);
   const emptyText = agentId
-    ? '当前员工暂无用户记忆；新的对话记忆会按员工和用户隔离沉淀。'
-    : '暂无记忆';
+    ? 'This employee has no user memory yet. New conversation memories are retained separately by employee and user.'
+    : 'No memory';
 
   function resetFilter() {
     setFilter(EMPTY_FILTER);
@@ -123,7 +123,7 @@ export default function MemoriesTab({
   }
 
   async function clearOwnMemories() {
-    const scopeText = agentId ? '当前员工下你的长期记忆' : '当前租户下你的长期记忆';
+    const scopeText = agentId ? 'Your Long-term Memory for the Current Employee' : 'Your Long-term Memory for the Current Tenant';
     if (!window.confirm(`将清空${scopeText}，不会影响其他用户。确定继续？`)) {
       return;
     }
@@ -132,11 +132,11 @@ export default function MemoriesTab({
       const params = new URLSearchParams({ tenant_id: TENANT_ID });
       if (agentId) params.set('agent_id', agentId);
       const result = await api.delete<{ deleted: number }>(`/api/enterprise/memories/me?${params.toString()}`);
-      notify.success(result.deleted > 0 ? `已清空 ${result.deleted} 条记忆` : '没有可清空的记忆');
+      notify.success(result.deleted >0 ? `已清空 ${result.deleted} 条记忆` : '没有可清空的记忆');
       setDetail(null);
       await load(filter);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '清空失败');
+      notify.error(error instanceof Error ? error.message : 'Clear Failed');
     } finally {
       setClearing(false);
     }
@@ -145,7 +145,7 @@ export default function MemoriesTab({
   const columns: DataTableColumn<MemoryUserGroup>[] = [
     {
       key: 'username',
-      title: '用户名',
+      title: 'User',
       width: 200,
       className: 'align-top whitespace-normal text-[#18181a]',
       render: (row) => (
@@ -156,7 +156,7 @@ export default function MemoriesTab({
     },
     {
       key: 'user_id',
-      title: '用户ID',
+      title: 'User ID',
       width: 180,
       className: 'align-top whitespace-normal',
       render: (row) => (
@@ -167,7 +167,7 @@ export default function MemoriesTab({
     },
     {
       key: 'kinds',
-      title: '类型',
+      title: 'Type',
       width: 120,
       render: (row) => (
         <div className="flex flex-wrap gap-[4px]">
@@ -179,34 +179,32 @@ export default function MemoriesTab({
     },
     {
       key: 'count',
-      title: '记忆数',
+      title: 'Memory Count',
       width: 100,
       render: (row) => `${row.memories.length} 次`,
     },
     {
       key: 'latest',
-      title: '最近更新',
+      title: 'Last Updated',
       width: 170,
       render: (row) => formatDateTime(row.latest_at),
     },
     {
       key: 'preview',
-      title: '摘要',
+      title: 'Summary',
       className: 'whitespace-normal',
       render: (row) => <span className="wrap-break-word">{row.preview || '-'}</span>,
     },
     {
       key: 'actions',
-      title: '操作',
+      title: 'Actions',
       width: 100,
       render: (row) => (
         <UIButton
           variant="link"
           onClick={() => setDetail(row)}
           className="h-auto p-0 text-[12px] font-normal text-[#1a71ff] hover:text-[#4a8dff] hover:no-underline"
-        >
-          查看
-        </UIButton>
+        >查看</UIButton>
       ),
     },
   ];
@@ -221,9 +219,7 @@ export default function MemoriesTab({
           variant="link"
           onClick={() => setDetail(row)}
           className="h-auto shrink-0 p-0 text-[12px] font-normal text-[#1a71ff] hover:text-[#4a8dff] hover:no-underline"
-        >
-          查看
-        </UIButton>
+        >查看</UIButton>
       </div>
       <div className="mt-[8px] flex flex-wrap gap-[4px]">
         {row.kinds.map((kind) => (
@@ -259,9 +255,7 @@ export default function MemoriesTab({
           >
             {canFilterUsers && (
               <label className="flex h-[34px] w-[260px] items-center overflow-hidden rounded-[10px] border-[0.5px] border-[#e3e7f1] bg-white transition-colors focus-within:border-[#18181a] max-[900px]:w-full">
-                <span className="flex h-full w-[58px] shrink-0 items-center justify-center border-r-[0.5px] border-[#e3e7f1] bg-[#f6f6f6] text-[12px] text-[#858b9c]">
-                  用户
-                </span>
+                <span className="flex h-full w-[58px] shrink-0 items-center justify-center border-r-[0.5px] border-[#e3e7f1] bg-[#f6f6f6] text-[12px] text-[#858b9c]">用户</span>
                 <UISelect
                   value={filter.user_id || ALL_USERS_VALUE}
                   onValueChange={(value) => {
@@ -289,19 +283,19 @@ export default function MemoriesTab({
             )}
             <PrefixInput
               label="用户名"
-              placeholder="如 user_demo"
+              placeholder="For example: user_demo"
               value={filter.username}
               onChange={(value) => setFilter((prev) => ({ ...prev, username: value }))}
             />
             <PrefixInput
-              label="用户ID"
-              placeholder="如 user_demo"
+              label="User ID"
+              placeholder="For example: user_demo"
               value={filter.user_id}
               onChange={(value) => setFilter((prev) => ({ ...prev, user_id: value }))}
             />
             <PrefixInput
-              label="搜索"
-              placeholder="用户名、用户 ID、记忆内容"
+              label="Search"
+              placeholder="User, User ID, Memory Content"
               value={filter.q}
               onChange={(value) => setFilter((prev) => ({ ...prev, q: value }))}
             />
@@ -310,9 +304,7 @@ export default function MemoriesTab({
               disabled={loading}
               className="h-[34px] w-[80px] gap-[4px] rounded-[10px] bg-[#18181a] px-[20px] text-[12px] font-normal text-white hover:bg-[#303030]"
             >
-              <IconSearch className="size-[14px]" />
-              查询
-            </UIButton>
+              <IconSearch className="size-[14px]" />查询</UIButton>
             <UIButton
               type="button"
               variant="outline"
@@ -320,18 +312,14 @@ export default function MemoriesTab({
               disabled={loading}
               className="h-[34px] w-[80px] gap-[4px] rounded-[10px] border-[0.5px] border-[#e3e7f1] bg-white px-[20px] text-[12px] font-normal text-[#757f9c] hover:border-[#cbd3e6] hover:bg-white hover:text-[#18181a]"
             >
-              <IconRefresh className={cn('size-[14px]', loading && 'animate-spin')} />
-              重置
-            </UIButton>
+              <IconRefresh className={cn('size-[14px]', loading && 'animate-spin')} />重置</UIButton>
             <UIButton
               type="button"
               variant="outline"
               onClick={clearOwnMemories}
               disabled={loading || clearing}
               className="h-[34px] w-[112px] rounded-[10px] border-[0.5px] border-[#f0d3d3] bg-white px-[16px] text-[12px] font-normal text-[#c43d3d] hover:border-[#e1a8a8] hover:bg-[#fff7f7] hover:text-[#a92d2d]"
-            >
-              {clearing ? '清空中' : '清空我的记忆'}
-            </UIButton>
+            >{clearing ? '清空中' : 'Clear My Memory'}</UIButton>
           </form>
 
           <div className="grid gap-[10px] md:hidden">
@@ -344,7 +332,7 @@ export default function MemoriesTab({
 
           <div className="hidden md:block">
             <DataTable
-              aria-label="员工记忆"
+              aria-label="Employee Memory"
               columns={columns}
               data={pagination.pagedItems}
               rowKey={(row) => row.key}
@@ -355,7 +343,7 @@ export default function MemoriesTab({
 
           {groups.length > 0 && (
             <Paginator
-              aria-label="员工记忆分页"
+              aria-label="Employee Memory Pagination"
               className="mt-0 mb-[6px]"
               page={pagination.page}
               pageCount={pagination.pageCount}
@@ -429,18 +417,16 @@ function MemoryDetailDialog({
       >
         <div className="flex items-center gap-[6px] px-[12px] text-[#757f9c]">
           <IconListBulleted className="size-[14px] shrink-0" />
-          <DialogTitle className="text-[14px] font-normal leading-none text-[#757f9c]">
-            员工记忆详情
-          </DialogTitle>
+          <DialogTitle className="text-[14px] font-normal leading-none text-[#757f9c]">员工记忆详情</DialogTitle>
         </div>
 
         {detail && (
           <div className="flex min-h-0 flex-1 flex-col gap-[16px] overflow-y-auto px-[12px]">
             <div className="grid grid-cols-2 gap-[10px] max-[520px]:grid-cols-1">
-              <DetailField label="用户名">{detail.username || '-'}</DetailField>
-              <DetailField label="用户ID">{detail.user_id}</DetailField>
-              <DetailField label="记忆数">{detail.memories.length} 条</DetailField>
-              <DetailField label="类型">
+              <DetailField label="User">{detail.username || '-'}</DetailField>
+              <DetailField label="User ID">{detail.user_id}</DetailField>
+              <DetailField label="Memory Count">{detail.memories.length} entries</DetailField>
+              <DetailField label="Type">
                 <div className="flex flex-wrap gap-[4px]">
                   {detail.kinds.map((kind) => (
                     <MemoryKindBadge key={kind} kind={kind} />

@@ -35,13 +35,13 @@ export type ResourceImportDialogProps = {
   sourcePlaceholder: string;
   sources: ImportSourceOption[];
   sourceId: string;
-  /** Caption above the checkbox list, e.g. "选择 SOP" / "选择技能". */
+  /** Caption above the checkbox list, e.g. "Select SOP" / "Select Skills". */
   itemsLabel: string;
   items: ImportChoiceItem[];
   selectedIds: string[];
   /** Shown when a source is selected but has no importable items. */
   emptyText: string;
-  /** Shown before any source is selected. Defaults to "请先选择复制来源". */
+  /** Shown before any source is selected. Defaults to "Select a Copy Source First". */
   emptySourceText?: string;
   /** Explanatory footer note. */
   note: ReactNode;
@@ -73,9 +73,9 @@ export function ResourceImportDialog({
   items,
   selectedIds,
   emptyText,
-  emptySourceText = '请先选择复制来源',
+  emptySourceText = 'Select a Copy Source First',
   note,
-  submitText = '复制',
+  submitText = 'Copy',
   onTargetChange,
   onSourceChange,
   onSelectedChange,
@@ -184,9 +184,7 @@ export function ResourceImportDialog({
             disabled={loading}
             onClick={onClose}
             className="h-[32px] w-[80px] rounded-[10px] border-[#e3e7f1] bg-white px-[12px] text-[14px] font-normal text-[#464c5e] hover:border-[#e3e7f1] hover:bg-[#f6f6f6] hover:text-[#18181a]"
-          >
-            取消
-          </Button>
+          >取消</Button>
           <Button
             disabled={loading}
             onClick={onSubmit}

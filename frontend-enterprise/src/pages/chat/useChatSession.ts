@@ -136,7 +136,7 @@ const CHAT_BASE_PATH = '/workspace/chat';
 const STREAM_TEXT_EVENTS = new Set(['stream_replace', 'stream_delta', 'token']);
 const STREAM_RELAY_RECOVERY_POLL_INTERVAL_MS = 5 * 1000;
 const DEFAULT_SCHEDULE_TIME = '09:00';
-const SCHEDULE_WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] as const;
+const SCHEDULE_WEEKDAY_LABELS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 // Shared with the management shell (App.tsx `ENTERPRISE_SIDEBAR_STORAGE_KEY`) so
 // the collapse state is preserved when switching between 管理端 and 对话端.
 // Stored as '1' (expanded) / '0' (collapsed); unset defaults to expanded.
@@ -184,10 +184,10 @@ type DraftScheduleType = 'once' | 'daily' | 'weekly' | 'monthly';
 type DraftScheduleFormatter = (schedule: Record<string, unknown>) => string;
 
 const DRAFT_SCHEDULE_FORMATTERS: Record<DraftScheduleType, DraftScheduleFormatter> = {
-  once: (schedule) => `一次性 ${typeof schedule.run_at === 'string' ? schedule.run_at : '待确认时间'}`,
+  once: (schedule) => `一次性 ${typeof schedule.run_at === 'string' ? schedule.run_at : 'Pending Confirmation Time'}`,
   weekly: (schedule) => `每周 ${formatScheduleWeekdays(schedule.weekdays)} ${scheduleTime(schedule)}`,
   monthly: (schedule) => `每月 ${schedule.day_of_month || 1} 号 ${scheduleTime(schedule)}`,
-  daily: (schedule) => `每天 ${scheduleTime(schedule)}`,
+  daily: (schedule) =>`每天 ${scheduleTime(schedule)}`,
 };
 
 function scheduleTime(schedule: Record<string, unknown>): string {
@@ -218,7 +218,7 @@ function formatScheduledTaskDraftSchedule(draft?: Partial<ScheduledTaskDraftRead
 
 function scheduledTaskDraftTraceDetail(draft?: Partial<ScheduledTaskDraftRead> | Record<string, unknown>): string | undefined {
   const title = typeof draft?.title === 'string' ? draft.title.trim() : '';
-  return [title, formatScheduledTaskDraftSchedule(draft), '等待确认后启用'].filter(Boolean).join(' · ');
+  return [title, formatScheduledTaskDraftSchedule(draft), 'Enable after confirmation.'].filter(Boolean).join(' · ');
 }
 
 function scheduledTaskTraceLines(draft?: Partial<ScheduledTaskDraftRead> | Record<string, unknown>): TraceLine[] {
@@ -226,15 +226,15 @@ function scheduledTaskTraceLines(draft?: Partial<ScheduledTaskDraftRead> | Recor
     {
       id: 'scheduled_task_intent',
       kind: 'decision',
-      text: '识别定时任务需求',
-      detail: '用户选择了创建定时任务模式',
+      text: 'Identify Scheduled Task Requirements',
+      detail: 'User Select Create Scheduled Task Mode',
       state: 'completed',
       icon: 'judge',
     },
     {
       id: 'scheduled_task_parse',
       kind: 'decision',
-      text: '解析执行计划',
+      text: 'Parse Execution Plan',
       detail: `计划：${formatScheduledTaskDraftSchedule(draft)}`,
       state: 'completed',
       icon: 'advance',
@@ -242,7 +242,7 @@ function scheduledTaskTraceLines(draft?: Partial<ScheduledTaskDraftRead> | Recor
     {
       id: 'scheduled_task_draft',
       kind: 'decision',
-      text: '生成定时任务草案',
+      text: 'Generate Scheduled Task Draft',
       detail: scheduledTaskDraftTraceDetail(draft),
       state: 'completed',
       icon: 'advance',
@@ -255,8 +255,8 @@ function scheduledTaskStatusTraceLine(phase: string, data: Record<string, unknow
     return {
       id: 'scheduled_task_intent',
       kind: 'decision',
-      text: '识别定时任务需求',
-      detail: '用户选择了创建定时任务模式',
+      text: 'Identify Scheduled Task Requirements',
+      detail: 'User Select Create Scheduled Task Mode',
       state: 'running',
       icon: 'judge',
     };
@@ -265,7 +265,7 @@ function scheduledTaskStatusTraceLine(phase: string, data: Record<string, unknow
     return {
       id: 'scheduled_task_parse',
       kind: 'decision',
-      text: '解析执行计划',
+      text: 'Parse Execution Plan',
       state: 'running',
       icon: 'advance',
     };
@@ -274,7 +274,7 @@ function scheduledTaskStatusTraceLine(phase: string, data: Record<string, unknow
     return {
       id: 'scheduled_task_draft',
       kind: 'decision',
-      text: '生成定时任务草案',
+      text: 'Generate Scheduled Task Draft',
       detail: scheduledTaskDraftTraceDetail(data),
       state: 'completed',
       icon: 'advance',
@@ -442,7 +442,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
     const lastShownAt = loadErrorNoticeRef.current[noticeKey] || 0;
     if (now - lastShownAt < 12000) return false;
     loadErrorNoticeRef.current[noticeKey] = now;
-    notify.error(isNetworkError ? '接口连接失败，请检查本地服务或稍后重试' : (rawMessage || fallback), {
+    notify.error(isNetworkError ? 'Endpoint Connection Failed. Check the Local Service or Try Again Later.' : (rawMessage || fallback), {
       id: noticeKey,
       duration: 3000,
     });
@@ -522,19 +522,19 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
   const displayedProfile = displayedAgent ? employeeProfile(displayedAgent) : null;
   const emptyProfileTags = displayedProfile?.workStyles.length
     ? displayedProfile.workStyles.slice(0, 3)
-    : ['结构化整理', '可追溯', '可追溯'];
+    : ['Structured Organization', 'Traceable', 'Traceable'];
   const emptyRoleSummary = displayedProfile
     ? `#角色：${displayedProfile.roleName}「${displayedAgent ? employeeDisplayName(displayedAgent) : '--'}」一名经验丰富的${displayedProfile.roleName}`
     : '--';
   const emptyStats = displayedAgent
     ? [
-      { label: '资料', value: agentResourceCount(displayedAgent, 'knowledge_base') },
-      { label: '技能', value: agentResourceCount(displayedAgent, 'general_skill') },
+      { label: 'Knowledge', value: agentResourceCount(displayedAgent, 'knowledge_base') },
+      { label: 'Skills', value: agentResourceCount(displayedAgent, 'general_skill') },
       { label: 'SOP', value: agentResourceCount(displayedAgent, 'skill') },
     ]
     : [
-      { label: '资料', value: 0 },
-      { label: '技能', value: 0 },
+      { label: 'Knowledge', value: 0 },
+      { label: 'Skills', value: 0 },
       { label: 'SOP', value: 0 },
     ];
   const sessionFilterOptions = useMemo(() => {
@@ -568,8 +568,8 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
   const canConfigureModels = auth?.user.role === 'admin';
   const showModelSetupNotice = !modelConfigsLoading && !modelConfigsLoadError && !selectedModelConfig;
   const modelSetupNoticeText = canConfigureModels
-    ? t('还没有可用模型配置，发送消息前请先完成模型配置。')
-    : t('系统管理员尚未配置可用模型，暂时无法发送消息。请联系管理员完成模型配置。');
+    ? t('No usable model configuration is available. Please configure a model before sending messages.')
+    : t('The system administrator has not configured an available model, so messages cannot be sent yet. Please contact an administrator to complete model configuration.');
 
   const changeModelConfig = useCallback((value: string) => {
     setSelectedModelConfigId(value);
@@ -600,18 +600,18 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
 
   const ensureModelAvailable = useCallback(() => {
     if (modelConfigsLoading) {
-      notify.warning(t('模型配置正在加载，请稍后再发送'));
+      notify.warning(t('Model configuration is still loading. Please try sending again shortly.'));
       return false;
     }
     if (modelConfigsLoadError) {
-      notify.error(t('无法读取模型配置，请刷新页面后重试'));
+      notify.error(t('Unable to load model configuration. Please refresh the page and try again.'));
       return false;
     }
     if (!selectedModelConfig) {
       if (canConfigureModels) {
         setModelSetupOpen(true);
       } else {
-        notify.warning(t('系统管理员尚未配置可用模型，请联系管理员完成模型配置'));
+        notify.warning(t('The system administrator has not configured an available model. Please contact an administrator to complete model configuration.'));
       }
       return false;
     }
@@ -1090,7 +1090,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
         }
       })
       .catch((error) => {
-        notifyRequestError('sessions', error, '会话加载失败');
+        notifyRequestError('sessions', error, 'Failed to load conversation');
       })
       .finally(() => {
         setSessionsLoading(false);
@@ -1128,7 +1128,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
           handleMissingSession(id);
           return [];
         }
-        notifyRequestError('messages', error, '消息加载失败');
+        notifyRequestError('messages', error, 'Failed to load message');
         return [];
       });
   }, [clearStreamSlot, getSlot, getStreamSlot, handleMissingSession, notifyRequestError, notifyStore, pruneRealtime, tenantId]);
@@ -1223,7 +1223,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
           streamChanged = streamChanged || stream.turnId !== recoveredRunningTurnId || !stream.loading || !stream.phase;
           stream.turnId = recoveredRunningTurnId;
           stream.loading = true;
-          stream.phase = stream.phase || '正在思考';
+          stream.phase = stream.phase || 'Thinking';
           const recoveredTrace = turnTraceRef.current.get(recoveredRunningTurnId);
           const hasVisibleTrace = Boolean(recoveredTrace?.lines.some((line) => (
             !line.provisional && !line.placeholder && Boolean(normalizeMessageText(line.text))
@@ -1253,7 +1253,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
           handleMissingSession(id);
           return;
         }
-        notifyRequestError('trace', error, '轨迹加载失败');
+        notifyRequestError('trace', error, 'Failed to load trace');
       });
   }, [getSlot, getStreamSlot, handleMissingSession, notifyRequestError, notifyStore, notifyStream, notifyTrace, tenantId]);
 
@@ -1316,7 +1316,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
       .get<HumanHandoffRead[]>(`/api/chat/handoffs?tenant_id=${tenantId}&status=pending`)
       .then(setHandoffs)
       .catch((error) => {
-        notifyRequestError('handoffs', error, '待回答加载失败');
+        notifyRequestError('handoffs', error, 'Failed to load awaiting reply');
       })
       .finally(() => setHandoffsLoading(false));
   }, [auth, notifyRequestError, tenantId]);
@@ -1324,7 +1324,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
   const replyToHandoff = useCallback(async (handoff: HumanHandoffRead, reply: string): Promise<boolean> => {
     try {
       await api.post<HumanHandoffRead>(`/api/chat/handoffs/${handoff.id}/reply`, { tenant_id: tenantId, reply });
-      notify.success('已回复，原会话会继续执行');
+      notify.success('Response, original conversation will Continue Execute');
       setHandoffs((rows) => rows.filter((item) => item.id !== handoff.id));
       setHandoffReplies((prev) => {
         const next = { ...prev };
@@ -1341,7 +1341,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
         redirectToLogin();
         return false;
       }
-      notify.error(error instanceof Error ? error.message : '回复失败');
+      notify.error(error instanceof Error ? error.message : 'Response Failed');
       return false;
     }
   }, [getSlot, loadMessages, loadSessions, loadTraces, redirectToLogin, tenantId]);
@@ -1349,7 +1349,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
   const submitHandoffReply = useCallback((handoff: HumanHandoffRead) => {
     const reply = (handoffReplies[handoff.id] || '').trim();
     if (!reply) {
-      notify.warning('请输入回复内容');
+      notify.warning('Enter Response Content');
       return;
     }
     if (!ensureModelAvailable()) return;
@@ -1398,9 +1398,9 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
     const persisted = persistQueuedTurns();
     appendQueuedTurnPreview(turn);
     notifyQueue();
-    notify.info('已加入发送队列');
+    notify.info('Added to Send Queue');
     if (!persisted) {
-      notify.warning('排队内容过大，刷新页面后可能无法恢复');
+      notify.warning('The queued content is too large to restore after a page refresh');
     }
   }, [appendQueuedTurnPreview, notifyQueue, persistQueuedTurns]);
 
@@ -1674,7 +1674,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
     if (!renameSession) return;
     const title = renameTitle.trim();
     if (!title) {
-      notify.warning('请输入会话名称');
+      notify.warning('Enter Conversation Name');
       return;
     }
     const updated = await api.put<ChatSession>(`/api/chat/sessions/${renameSession.id}`, {
@@ -1684,7 +1684,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
     setSessions((items) => items.map((item) => (item.id === updated.id ? updated : item)));
     setRenameSession(null);
     setRenameTitle('');
-    notify.success('已重命名');
+    notify.success('Rename');
   }, [renameSession, renameTitle, tenantId]);
 
   const requestDelete = useCallback((session: ChatSession) => {
@@ -1705,13 +1705,13 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
       if (target.id === sessionId) {
         navigate(CHAT_BASE_PATH);
       }
-      notify.success('已删除');
+      notify.success('Deleted');
     } catch (error) {
       if (isAuthError(error)) {
         redirectToLogin();
         return;
       }
-      notify.error(error instanceof Error ? error.message : '删除失败');
+      notify.error(error instanceof Error ? error.message : 'Delete Failed');
     }
   }, [forgetMissingSession, getStreamSlot, navigate, pendingDelete, redirectToLogin, sessionId, tenantId]);
 
@@ -1741,7 +1741,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
       upsertTraceLine(cancelledTurnId, {
         id: 'generation_stopped',
         kind: 'decision',
-        text: '用户已停止生成',
+        text: 'User Stopped Generate',
         state: 'completed',
       });
       finishTrace(cancelledTurnId);
@@ -1800,7 +1800,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
         redirectToLogin();
         return;
       }
-      notify.error(error instanceof Error ? error.message : '反馈提交失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to Submit Feedback');
     }
   }, [redirectToLogin, sessionId, tenantId, updateMessageFeedback]);
 
@@ -1946,7 +1946,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
         notifyStream();
         return;
       }
-      const text = typeof item.data.message === 'string' ? item.data.message : '执行通用技能';
+      const text = typeof item.data.message === 'string' ? item.data.message : 'Execute General Skill';
       const code = typeof item.data.code === 'string' ? item.data.code : '';
       const runtime = typeof item.data.runtime === 'string' ? item.data.runtime : '';
       const attempt = typeof item.data.attempt === 'number' || typeof item.data.attempt === 'string'
@@ -1989,7 +1989,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
       upsertVisibleTraceLine({
         id: knowledgeTraceLineId(item.data),
         kind: 'knowledge',
-        text: '读取知识库',
+        text: 'Read Knowledge Base',
         detail: knowledgeResultTraceDetail(item.data),
         state: 'completed',
         icon: 'advance',
@@ -2002,7 +2002,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
         upsertVisibleTraceLine({
           id: `tool_${tool.toolCallId || tool.rawToolName || tool.toolId}`,
           kind: 'tool',
-          text: `${tool.isError ? '工具调用失败' : '调用工具'} ${tool.toolName}`,
+          text: `${tool.isError ? 'Tool Call Failed' : 'Call Tool'} ${tool.toolName}`,
           detail: toolTraceDetail(tool),
           state: tool.isError ? 'failed' : 'completed',
           icon: 'tool',
@@ -2016,10 +2016,10 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
       upsertVisibleTraceLine({
         id: `decision_stepping_tool_continuation_${iteration}`,
         kind: 'decision',
-        text: '重新分析',
+        text: 'Analyze Again',
         detail: item.event === 'agent_loop_continued'
           ? (targetTool ? `决定继续调用 ${targetTool}` : '决定继续调用工具')
-          : '判断无需继续调用工具',
+          : 'No Further Tool Call Needed',
         state: 'completed',
         icon: 'loading',
       });
@@ -2031,7 +2031,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
       upsertVisibleTraceLine({
         id: 'reflection',
         kind: 'decision',
-        text: skipped ? '反思已关闭' : needsRetry ? '反思后继续尝试' : '反思通过',
+        text: skipped ? 'Reflection Disabled' : needsRetry ? 'Try Again after Review' : 'Review Passed',
         detail: reflectionTraceDetail(item.data),
         state: 'completed',
         icon: 'loading',
@@ -2060,7 +2060,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
         const toolCallId = typeof item.data.tool_call_id === 'string' ? item.data.tool_call_id : item.data.tool_name;
         upsertVisibleTraceLine({ id: `tool_${toolCallId}`, kind: 'tool', text: `正在调用 ${item.data.tool_name}`, state: 'running', icon: 'tool' });
       } else if (phase === 'routing') {
-        upsertVisibleTraceLine({ id: 'decision_router', kind: 'decision', text: '判断意图', state: 'running', icon: 'judge' });
+        upsertVisibleTraceLine({ id: 'decision_router', kind: 'decision', text: 'Determine Intent', state: 'running', icon: 'judge' });
       } else if (isKnowledgeTracePhase(phase)) {
         upsertVisibleTraceLine({
           id: knowledgeTraceLineId(item.data),
@@ -2076,12 +2076,12 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
         upsertVisibleTraceLine({
           id: `decision_stepping_${repairReason}${iteration}`,
           kind: 'decision',
-          text: repairReason === 'main' ? '决定下一步' : '重新分析',
+          text: repairReason === 'main' ? 'Decide the Next Step' : 'Analyze Again',
           state: 'running',
           icon: repairReason === 'main' ? 'advance' : 'loading',
         });
       } else if (phase === 'reflecting') {
-        upsertVisibleTraceLine({ id: 'reflection', kind: 'decision', text: '正在反思', state: 'running', icon: 'loading' });
+        upsertVisibleTraceLine({ id: 'reflection', kind: 'decision', text: 'Review', state: 'running', icon: 'loading' });
       } else if (phase !== 'received') {
         upsertVisibleTraceLine({
           id: `decision_status_${phase}`,
@@ -2293,7 +2293,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
         id: `scheduled_error_${Date.now()}`,
         turnId: errorTurnId,
         role: 'assistant',
-        content: typeof item.data.message === 'string' ? item.data.message : '定时任务执行失败。',
+        content: typeof item.data.message === 'string' ? item.data.message : 'Scheduled Task Execution Failed.',
         created_at: new Date().toISOString(),
         isError: true,
       });
@@ -2407,7 +2407,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
     );
     stream.turnId = turnId;
     stream.loading = true;
-    stream.phase = stream.phase || '执行中';
+    stream.phase = stream.phase || 'Running';
     stream.accumulated = text;
     stream.relayRecoveryStartedAt = stream.relayRecoveryStartedAt || Date.now();
     stream.relayRecoveryTurnId = turnId;
@@ -2494,8 +2494,8 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
             upsertTraceLine(recoveringTurnId, {
               id: 'stream_relay_timeout',
               kind: 'thinking',
-              text: '响应同步超时',
-              detail: '前端已从事件日志持续同步，但服务端没有写入完成事件。',
+              text: 'Response Synchronization Timed Out',
+              detail: 'The frontend kept syncing the event log, but the server did not write a completion event.',
               state: 'failed',
               icon: 'loading',
             });
@@ -2504,7 +2504,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
               id: `stream_relay_timeout_${recoveringTurnId}_${Date.now()}`,
               turnId: recoveringTurnId,
               role: 'assistant',
-              content: '本次响应同步超时，请重试发送。',
+              content: 'Response synchronization timed out. Please send again.',
               created_at: new Date().toISOString(),
               isError: true,
             });
@@ -2565,7 +2565,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
               return;
             }
             stream.loading = true;
-            stream.phase = '执行中';
+            stream.phase = 'Running';
             if (hasRenderableStreamingText(stream.accumulated)) {
               updateStreaming(id, stream.accumulated, eventTurnId);
             }
@@ -2613,7 +2613,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
         {
           id: uploadKey,
           uploadKey,
-          filename: file.name || '剪贴板文件',
+          filename: file.name || 'Clipboard File',
           content_type: file.type || 'application/octet-stream',
           size: file.size,
           kind: file.type.startsWith('image/') ? 'image' : 'binary',
@@ -2623,7 +2623,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
       uploadChatAttachments<ChatAttachmentRead[]>(tenantId, [file], controller.signal)
         .then((items) => {
           const parsed = items[0];
-          if (!parsed) throw new Error('文件解析结果为空');
+          if (!parsed) throw new Error('File Parse Result as empty');
           setComposerAttachments((current) =>
             current.map((item) => (item.uploadKey === uploadKey ? { ...parsed, uploadKey, uploadStatus: 'ready' } : item)),
           );
@@ -2633,7 +2633,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
           setComposerAttachments((current) =>
             current.map((item) => (
               item.uploadKey === uploadKey
-                ? { ...item, uploadStatus: 'error', error: error instanceof Error ? error.message : '上传失败' }
+                ? { ...item, uploadStatus: 'error', error: error instanceof Error ? error.message : 'Upload Failed' }
                 : item
             )),
           );
@@ -2745,11 +2745,11 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
       },
       created_at: options.queued ? new Date().toISOString() : prepared.createdAt,
     });
-    upsertTraceLine(turnId, { id: 'decision_router', kind: 'decision', text: '判断意图', state: 'running', icon: 'judge', provisional: true });
+    upsertTraceLine(turnId, { id: 'decision_router', kind: 'decision', text: 'Determine Intent', state: 'running', icon: 'judge', provisional: true });
     setCollapsedTraceIds((current) => current.filter((item) => item !== turnId));
     setExpandedTraceIds((current) => (current.includes(turnId) ? current : [...current, turnId]));
     stream.loading = true;
-    stream.phase = '正在思考';
+    stream.phase = 'Thinking';
     setRunningTurn({ sessionId: currentConversationId, turnId });
     notifyStream();
 
@@ -2899,14 +2899,14 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
       }
       const targetSessionId = liveConversationId;
       if (!targetSessionId || isDraftConversationKey(targetSessionId)) {
-        appendInterruptedResponse('本次响应连接中断，未能确认服务端会话。请重试发送。');
+        appendInterruptedResponse('The connection was interrupted and the server session could not be confirmed. Please send again.');
         return;
       }
       const activeStream = getStreamSlot(targetSessionId);
       const activeTurnId = activeStream.turnId || turnId;
       activeStream.abortController = null;
       activeStream.loading = true;
-      activeStream.phase = activeStream.phase || '执行中';
+      activeStream.phase = activeStream.phase || 'Running';
       activeStream.turnId = activeTurnId;
       activeStream.relayRecoveryStartedAt = activeStream.relayRecoveryStartedAt || Date.now();
       activeStream.relayRecoveryTurnId = activeTurnId;
@@ -3054,12 +3054,12 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
     const resolvedInteractionMode = interactionMode || composerIntent || 'normal';
     if (!activeConversationId) return;
     if (resolvedInteractionMode === 'scheduled_task' && !input.trim()) {
-      notify.warning('请输入要创建的定时任务内容');
+      notify.warning('Enter the scheduled task instructions');
       return;
     }
     if (!input.trim() && readyComposerAttachments.length === 0) return;
     if (uploadingComposerAttachment) {
-      notify.warning('文件还在解析中，请稍后发送');
+      notify.warning('The file is still being parsed. Send again later.');
       return;
     }
     if (!ensureModelAvailable()) return;
@@ -3069,16 +3069,16 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
     ));
     if (pendingHandoff) {
       if (resolvedInteractionMode !== 'normal') {
-        notify.warning('待回答会话仅支持发送人工回复');
+        notify.warning('Awaiting-reply conversations only accept human replies');
         return;
       }
       if (readyComposerAttachments.length > 0) {
-        notify.warning('待回答暂不支持附件，请发送文字回复');
+        notify.warning('Attachments are not supported for awaiting replies; send a text reply instead');
         return;
       }
       const reply = input.trim();
       if (!reply) {
-        notify.warning('请输入回复内容');
+        notify.warning('Enter Response Content');
         return;
       }
       if (await replyToHandoff(pendingHandoff, reply)) {
@@ -3091,15 +3091,15 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
     const activeSession = sessionId ? sessions.find((item) => item.id === sessionId) || null : null;
     if (!isDraftConversation && !activeSession && !optimisticSessionIdsRef.current.has(currentConversationId)) {
       if (sessionsLoading || handoffsLoading) {
-        notify.warning('任务信息还在加载，请稍后再发送');
+        notify.warning('Task details are still loading; try sending again shortly');
       } else {
-        notify.warning('当前账号不能直接向该会话发送消息，请从待回答列表回复');
+        notify.warning('This account cannot message the conversation directly; reply from the Awaiting Reply list');
       }
       return;
     }
     const sessionAgentId = activeSession?.agent_id || activeDraftAgentId || selectedAgentId || displayedAgent?.id || '';
     if (!sessionAgentId) {
-      notify.warning('该任务没有绑定数字员工，请新建任务后再发送');
+      notify.warning('This task has no digital employee assigned. Create a new task before sending.');
       return;
     }
     const prepared: PreparedChatTurn = {

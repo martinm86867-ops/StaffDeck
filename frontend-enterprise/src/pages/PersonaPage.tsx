@@ -134,13 +134,13 @@ export default function PersonaPage() {
         return rows.find((agent) => agent.is_overall)?.id || rows[0]?.id || '';
       });
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载员工域失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load employee scope');
     }
   }
 
   async function save() {
     if (!form.system_prompt.trim() || (selectedAgent && !form.agent_name.trim())) {
-      notify.error('请填写必填项');
+      notify.error('Complete all required fields');
       return;
     }
     setLoading(true);
@@ -162,17 +162,17 @@ export default function PersonaPage() {
           });
         }
         window.dispatchEvent(new CustomEvent('ultrarag-enterprise-agent-scope-change', { detail: { agentId: row.id } }));
-        notify.success('岗位人设已保存');
+        notify.success('Role Persona Saved');
       } else {
         const row = await api.put<PersonaRead>('/api/enterprise/persona', {
           tenant_id: TENANT_ID,
           system_prompt: form.system_prompt,
         });
         setUpdatedAt(row.updated_at);
-        notify.success('组织默认岗位人设已保存');
+        notify.success('Organization Default Role Persona Saved');
       }
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to Save');
     } finally {
       setLoading(false);
     }
@@ -182,7 +182,7 @@ export default function PersonaPage() {
     const reflectionMaxRounds = Number(uiForm.reflection_max_rounds);
     const agentLoopMaxActions = Number(uiForm.agent_loop_max_actions);
     if (Number.isNaN(reflectionMaxRounds) || Number.isNaN(agentLoopMaxActions)) {
-      notify.error('反思轮数与单轮最大动作数必须是数字');
+      notify.error('Reflection rounds and maximum actions per turn must be numbers.');
       return;
     }
     setUiLoading(true);
@@ -196,9 +196,9 @@ export default function PersonaPage() {
         agent_loop_max_actions: agentLoopMaxActions,
       });
       setUiUpdatedAt(row.updated_at);
-      notify.success('展示设置已保存');
+      notify.success('Display Settings Saved');
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to Save');
     } finally {
       setUiLoading(false);
     }
@@ -211,27 +211,25 @@ export default function PersonaPage() {
           <h3>岗位人设</h3>
         </div>
         <UIButton disabled={loading} onClick={() => void save()}>
-          <SaveOutlined />
-          保存
-        </UIButton>
+          <SaveOutlined />保存</UIButton>
       </div>
       <Card className="editor-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-[6px]"><UserOutlined /> 岗位人设</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-[14px]">
-          <LabeledField label="名称">
-            <Input value={form.agent_name} placeholder="数字员工姓名" onChange={(event) => updatePersona({ agent_name: event.target.value })} />
+          <LabeledField label="Name">
+            <Input value={form.agent_name} placeholder="Digital Employee Name" onChange={(event) => updatePersona({ agent_name: event.target.value })} />
           </LabeledField>
-          <LabeledField label="描述">
-            <Textarea rows={2} value={form.agent_description} placeholder="员工岗位描述" onChange={(event) => updatePersona({ agent_description: event.target.value })} />
+          <LabeledField label="Description">
+            <Textarea rows={2} value={form.agent_description} placeholder="Employee Role Description" onChange={(event) => updatePersona({ agent_description: event.target.value })} />
           </LabeledField>
-          <LabeledField label="岗位 Prompt">
+          <LabeledField label="Role Prompt">
             <Textarea
               className="persona-editor"
               rows={12}
               value={form.system_prompt}
-              placeholder={isOverallPersona ? '输入组织默认岗位人设' : '输入仅当前员工可见的岗位人设'}
+              placeholder={isOverallPersona ? 'Input Organization Default Role Persona' : 'Enter a role persona visible only to the current employee'}
               onChange={(event) => updatePersona({ system_prompt: event.target.value })}
             />
           </LabeledField>
@@ -243,10 +241,10 @@ export default function PersonaPage() {
           <CardTitle>执行记录与展示设置</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-[16px]">
-          <SwitchRow label="展示思考状态" checked={uiForm.show_thinking_trace} onChange={(next) => updateUiConfig({ show_thinking_trace: next })} />
-          <SwitchRow label="展示执行技能" checked={uiForm.show_skill_trace} onChange={(next) => updateUiConfig({ show_skill_trace: next })} />
-          <SwitchRow label="展示工具调用" checked={uiForm.show_tool_trace} onChange={(next) => updateUiConfig({ show_tool_trace: next })} />
-          <LabeledField label="反思轮数" hint="设为 0 时关闭反思；每轮允许模型检查当前技能和工具结果，并决定是否重试其他技能或工具。">
+          <SwitchRow label="Show Thinking Status" checked={uiForm.show_thinking_trace} onChange={(next) => updateUiConfig({ show_thinking_trace: next })} />
+          <SwitchRow label="Show Skill Execution" checked={uiForm.show_skill_trace} onChange={(next) => updateUiConfig({ show_skill_trace: next })} />
+          <SwitchRow label="Display Tool Call" checked={uiForm.show_tool_trace} onChange={(next) => updateUiConfig({ show_tool_trace: next })} />
+          <LabeledField label="Reflection Rounds" hint="Set to 0 to disable reflection. Each round lets the model review the current skill and tool results and decide whether to retry another skill or tool.">
             <Input
               type="number"
               min={0}
@@ -256,7 +254,7 @@ export default function PersonaPage() {
               onChange={(event) => updateUiConfig({ reflection_max_rounds: event.target.value })}
             />
           </LabeledField>
-          <LabeledField label="单轮最大动作数" hint="控制一次用户输入内员工可连续决策和调用工具的最大次数，用于避免无限循环。">
+          <LabeledField label="Maximum Actions per Turn" hint="Limit how many consecutive decisions and tool calls an employee can make for one user input to prevent infinite loops.">
             <Input
               type="number"
               min={1}
@@ -267,9 +265,7 @@ export default function PersonaPage() {
             />
           </LabeledField>
           <UIButton className="self-start" disabled={uiLoading} onClick={() => void saveUiConfig()}>
-            <SaveOutlined />
-            保存设置
-          </UIButton>
+            <SaveOutlined />保存设置</UIButton>
           {uiUpdatedAt && <span className="text-[12px] text-muted-foreground">最后更新：{formatDateOnly(uiUpdatedAt)}</span>}
         </CardContent>
       </Card>

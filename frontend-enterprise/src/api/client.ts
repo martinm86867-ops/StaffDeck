@@ -142,7 +142,7 @@ export async function streamPost(
     throw new ApiError(response.status, text, response.statusText);
   }
   if (!response.body) {
-    throw new Error('当前浏览器不支持流式响应');
+    throw new Error('This browser does not support streaming responses.');
   }
 
   const reader = response.body.getReader();
@@ -177,7 +177,7 @@ export async function streamGet(
     throw new ApiError(response.status, text, response.statusText);
   }
   if (!response.body) {
-    throw new Error('当前浏览器不支持流式响应');
+    throw new Error('This browser does not support streaming responses.');
   }
 
   const reader = response.body.getReader();

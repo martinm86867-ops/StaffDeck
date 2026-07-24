@@ -146,7 +146,7 @@ function Shell({
   ));
   const isMobile = useIsMobile();
   const isAdmin = isEnterpriseAdmin(auth.user);
-  const accountRoleLabel = isAdmin ? "管理员" : "";
+  const accountRoleLabel = isAdmin ? "Administrator" : "";
   const isDistillRoute = location.pathname === "/enterprise/skills/distill";
   const selected =
     location.pathname === "/enterprise"
@@ -342,8 +342,8 @@ function Shell({
   const hasUsableModelConfig = modelConfigs.some((item) => item.enabled);
   const showModelSetupNotice = guidesCompleted && modelConfigsLoaded && !hasUsableModelConfig;
   const modelSetupNoticeText = isAdmin
-    ? t("还没有可用模型配置，数字员工暂不能调用模型。请先完成模型配置。")
-    : t("系统管理员尚未配置可用模型，数字员工暂不能调用模型。请联系管理员完成模型配置。");
+    ? t("No usable model configuration is available, so digital employees cannot call a model yet. Please configure a model first.")
+    : t("The system administrator has not configured an available model, so digital employees cannot call a model yet. Please contact an administrator to complete model configuration.");
   const selectedAgent = scopeAgents.find((item) => item.id === selectedAgentId);
   const sidebarAgent = selectedAgent;
   // Routes that operate on a specific employee; show the empty guide when none exist.
@@ -371,10 +371,10 @@ function Shell({
   );
   const selectedAgentName = selectedAgent
     ? employeeDisplayName(selectedAgent)
-    : "未选择";
+    : "Not selected";
   const selectedAgentCaption = selectedAgent
     ? selectedAgent.is_overall
-      ? "开放广场"
+      ? "Marketplace"
       : employeeProfile(selectedAgent).roleName
     : "-";
   function openCreateAgentModal() {
@@ -388,7 +388,7 @@ function Shell({
   async function saveAgentCreateModal() {
     const name = agentForm.name.trim();
     if (!name) {
-      notify.error("请填写数字员工姓名");
+      notify.error("Enter Digital Employee Name");
       return;
     }
     const isBlankOnboarding = agentForm.sourceMode === "blank";
@@ -404,7 +404,7 @@ function Shell({
     const roleName =
       agentForm.roleName.trim() ||
       (!isBlankOnboarding ? sourceRoleName : "") ||
-      "待补充职位";
+      "Position Not Set";
     const description =
       agentForm.description.trim() ||
       (!isBlankOnboarding
@@ -448,9 +448,9 @@ function Shell({
       await loadAgents();
       changeAgentScope(created.id);
       setAgentCreateOpen(false);
-      notify.success("数字员工创建成功");
+      notify.success("Digital Employee Create Success");
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : "创建数字员工失败");
+      notify.error(error instanceof Error ? error.message : "Failed to create digital employee");
     }
   }
 
@@ -501,7 +501,7 @@ function Shell({
                   onClick={() => navigate(EnterpriseRoute.Models)}
                   className="h-[32px] shrink-0 rounded-[8px] bg-[#1a71ff] px-[12px] text-[12px] text-white hover:bg-[#0f5ed7]"
                 >
-                  {t("去配置")}
+                  {t("Configure")}
                 </UIButton>
               )}
             </div>
@@ -759,15 +759,13 @@ function Shell({
       <Dialog open={agentCreateOpen} onOpenChange={setAgentCreateOpen}>
         <DialogContent className="flex max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] flex-col gap-0 overflow-hidden rounded-[16px] p-0 sm:max-w-[520px]">
           <DialogTitle className="shrink-0 px-[24px] py-[16px] text-[16px] font-semibold text-foreground">
-            新建数字员工
+            New Digital Employee
           </DialogTitle>
           <div className="agent-editor-form min-h-0 flex-1 overflow-y-auto px-[24px] pb-[16px]">
-            <label>
-              创建方式
-              <div className="inline-flex w-fit gap-[4px] rounded-[10px] border border-border p-[2px]">
+            <label>创建方式<div className="inline-flex w-fit gap-[4px] rounded-[10px] border border-border p-[2px]">
                 {[
-                  { label: "从广场复制", value: "copy" as const },
-                  { label: "从空白开始", value: "blank" as const },
+                  { label: "Copy from Marketplace", value: "copy" as const },
+                  { label: "Start from Scratch", value: "blank" as const },
                 ].map((option) => (
                   <button
                     key={option.value}
@@ -792,9 +790,7 @@ function Shell({
                 ))}
               </div>
             </label>
-            <label>
-              职位
-              <Input
+            <label>职位<Input
                 value={agentForm.roleName}
                 onChange={(event) =>
                   setAgentForm((prev) => ({
@@ -807,9 +803,7 @@ function Shell({
             </label>
             <div className="grid content-start gap-[6px]">
             {agentForm.sourceMode === "copy" && (
-              <label>
-                复制来源
-                <UISelect
+              <label>复制来源<UISelect
                   value={agentForm.copyFromAgentId || undefined}
                   onValueChange={(value) =>
                     setAgentForm((prev) => {
@@ -829,29 +823,23 @@ function Shell({
                   }
                 >
                   <SelectTrigger className={cn(SELECT_TRIGGER_CLASS, "w-full")}>
-                    <SelectValue placeholder="选择复制来源" />
+                    <SelectValue placeholder="Select Copy Source" />
                   </SelectTrigger>
                   <SelectContent>
                     {sourceAgents.map((agent) => (
-                      <SelectItem key={agent.id} value={agent.id}>
-                        {agent.is_overall
-                          ? "开放广场"
-                          : `${employeeDisplayNameWithCreator(agent)} · ${employeeProfile(agent).roleName}${isGalleryEmployee(agent) ? " · 广场" : ""}`}
-                      </SelectItem>
+                      <SelectItem key={agent.id} value={agent.id}>{agent.is_overall
+                          ? "Marketplace"
+                          : `${employeeDisplayNameWithCreator(agent)} · ${employeeProfile(agent).roleName}${isGalleryEmployee(agent) ? " · Marketplace场" : ""}`}</SelectItem>
                     ))}
                   </SelectContent>
                 </UISelect>
               </label>
             )}
             {agentForm.sourceMode === "blank" && (
-              <div className="agent-definition-note">
-                从空白开始创建，不继承任何已有配置。
-              </div>
+              <div className="agent-definition-note">从空白开始创建，不继承任何已有配置。</div>
             )}
             </div>
-            <label>
-              数字员工姓名
-              <Input
+            <label>数字员工姓名<Input
                 value={agentForm.name}
                 onChange={(event) =>
                   setAgentForm((prev) => ({
@@ -861,9 +849,7 @@ function Shell({
                 }
               />
             </label>
-            <label>
-              岗位描述
-              <Textarea
+            <label>岗位描述<Textarea
                 rows={3}
                 value={agentForm.description}
                 onChange={(event) =>
@@ -881,15 +867,11 @@ function Shell({
               variant="outline"
               className={DIALOG_CANCEL_BUTTON_CLASS}
               onClick={() => setAgentCreateOpen(false)}
-            >
-              取消
-            </UIButton>
+            >取消</UIButton>
             <UIButton
               className={DIALOG_PRIMARY_BUTTON_CLASS}
               onClick={() => void saveAgentCreateModal()}
-            >
-              创建
-            </UIButton>
+            >创建</UIButton>
           </div>
         </DialogContent>
       </Dialog>

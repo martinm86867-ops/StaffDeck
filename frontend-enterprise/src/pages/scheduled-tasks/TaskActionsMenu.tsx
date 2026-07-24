@@ -42,7 +42,7 @@ export function TaskActionsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="操作"
+        aria-label="Actions"
         className="grid size-7 place-items-center rounded-[8px] text-[#1a71ff] transition-colors outline-none hover:bg-black/5 hover:text-[#4a8dff] focus-visible:bg-black/5"
       >
         <IconMore className="size-3.5" />
@@ -52,23 +52,17 @@ export function TaskActionsMenu({
         className="flex w-auto min-w-0 flex-col gap-[4px] rounded-[14px] border-0 bg-white p-[4px] shadow-[0px_0px_8px_rgba(0,0,0,0.1)] ring-0 [--accent:#F6F6F6] [--accent-foreground:#18181A]"
       >
         <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => onViewRuns(task)}>
-          <IconListBulleted />
-          查看记录
-        </DropdownMenuItem>
+          <IconListBulleted />查看记录</DropdownMenuItem>
         {!isArchived && (
           <>
             <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => onEdit(task)}>
-              <IconEdit />
-              编辑
-            </DropdownMenuItem>
+              <IconEdit />编辑</DropdownMenuItem>
             <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => onRunNow(task)}>
-              <IconPlay />
-              立即执行
-            </DropdownMenuItem>
+              <IconPlay />立即执Row</DropdownMenuItem>
             {!isCompleted && (
               <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => onToggleStatus(task)}>
                 {task.status === 'active' ? <IconPause /> : <IconPlay />}
-                {task.status === 'active' ? '暂停' : '启用'}
+                {task.status === 'active' ? 'Pause' : 'Enable'}
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator className="my-[2px] bg-[#eef0f4]" />
@@ -77,9 +71,7 @@ export function TaskActionsMenu({
               className={MENU_ITEM_DANGER_CLASS}
               onSelect={() => onDelete(task)}
             >
-              <IconTrash />
-              删除
-            </DropdownMenuItem>
+              <IconTrash />删除</DropdownMenuItem>
           </>
         )}
       </DropdownMenuContent>

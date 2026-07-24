@@ -310,57 +310,57 @@ type SelectOption = {
 };
 
 const NODE_TYPE_OPTIONS: SelectOption[] = [
-  { value: 'collect_info', label: '收集信息' },
-  { value: 'decision', label: '条件判断' },
-  { value: 'tool_call', label: '调用工具' },
-  { value: 'knowledge_query', label: '检索知识' },
-  { value: 'response', label: '回复用户' },
-  { value: 'handoff', label: '转人工' },
-  { value: 'subflow', label: '子流程' },
+  { value: 'collect_info', label: 'Collect Information' },
+  { value: 'decision', label: 'Condition' },
+  { value: 'tool_call', label: 'Call Tool' },
+  { value: 'knowledge_query', label: 'Retrieve Knowledge' },
+  { value: 'response', label: 'Reply to User' },
+  { value: 'handoff', label: 'Hand Off to a Human' },
+  { value: 'subflow', label: 'Subflow' },
 ];
 
 const BASE_ACTION_OPTIONS: SelectOption[] = [
-  { value: 'ask_user', label: '询问用户' },
-  { value: 'continue_flow', label: '继续流程' },
-  { value: 'answer_user', label: '回复用户' },
-  { value: 'handoff_human', label: '转人工' },
-  { value: 'ask_clarification', label: '澄清问题' },
-  { value: 'clarify_user', label: '澄清用户需求' },
-  { value: 'update_memory', label: '更新记忆' },
-  { value: 'reflect', label: '反思检查' },
-  { value: 'finish', label: '结束流程' },
-  { value: 'stop', label: '停止流程' },
+  { value: 'ask_user', label: 'Ask User' },
+  { value: 'continue_flow', label: 'Continue Flow' },
+  { value: 'answer_user', label: 'Reply to User' },
+  { value: 'handoff_human', label: 'Hand Off to a Human' },
+  { value: 'ask_clarification', label: 'Clarify Issue' },
+  { value: 'clarify_user', label: 'Clarify User Needs' },
+  { value: 'update_memory', label: 'Update Memory' },
+  { value: 'reflect', label: 'Reflection Check' },
+  { value: 'finish', label: 'End Flow' },
+  { value: 'stop', label: 'Stop Flow' },
 ];
 
 const CONDITION_PRESET_OPTIONS: SelectOption[] = [
-  { value: '__always__', label: '总是可进入' },
-  { value: 'missing_required_info', label: '缺少任一必填信息' },
-  { value: 'missing_slots([])', label: '缺少指定字段' },
-  { value: 'all_required_info_collected', label: '必填信息已收集完成' },
-  { value: 'tool_success', label: '工具执行成功' },
-  { value: 'tool_failed', label: '工具执行失败' },
-  { value: 'user_confirmed', label: '用户已确认' },
-  { value: 'user_rejected', label: '用户已拒绝' },
-  { value: '__custom__', label: '自定义条件' },
+  { value: '__always__', label: 'Always enter' },
+  { value: 'missing_required_info', label: 'Any required information is missing' },
+  { value: 'missing_slots([])', label: 'Specified Field Missing' },
+  { value: 'all_required_info_collected', label: 'Required Information Collect complete' },
+  { value: 'tool_success', label: 'Tool Execute Success' },
+  { value: 'tool_failed', label: 'Tool Execution Failed' },
+  { value: 'user_confirmed', label: 'User Confirmed' },
+  { value: 'user_rejected', label: 'User Rejected' },
+  { value: '__custom__', label: 'Custom Condition' },
 ];
 
 const CONDITION_PRESET_TEXT: Record<string, string> = {
-  missing_required_info: '还有必填信息没有收集到时进入',
-  'missing_slots([])': '缺少某个指定字段时进入',
-  all_required_info_collected: '所有必填信息都收集完成后进入',
-  tool_success: '上一步工具调用成功后进入',
-  tool_failed: '上一步工具调用失败后进入',
-  user_confirmed: '用户明确确认后进入',
-  user_rejected: '用户明确拒绝后进入',
+  missing_required_info: 'Enter when required information is still missing.',
+  'missing_slots([])': 'Enter when a specified field is missing',
+  all_required_info_collected: 'Enter after all required information is collected',
+  tool_success: 'Enter after the previous tool call succeeds',
+  tool_failed: 'Enter after the previous tool call fails',
+  user_confirmed: 'Enter after the user explicitly confirms',
+  user_rejected: 'Enter after the user explicitly declines',
 };
 
 const RETRY_STRATEGY_OPTIONS: SelectOption[] = [
-  { value: 'ask_user', label: '继续追问用户' },
-  { value: 'reflect', label: '反思并修正' },
-  { value: 'retry_tool', label: '重新调用工具' },
-  { value: 'handoff_human', label: '转人工处理' },
-  { value: 'skip', label: '跳过当前节点' },
-  { value: 'stop', label: '停止流程' },
+  { value: 'ask_user', label: 'Continue Asking the User' },
+  { value: 'reflect', label: 'Review and Correct' },
+  { value: 'retry_tool', label: 'Re-Call Tool' },
+  { value: 'handoff_human', label: 'Hand Off to Human' },
+  { value: 'skip', label: 'Skip Current Node' },
+  { value: 'stop', label: 'Stop Flow' },
 ];
 
 type PendingChange = {
@@ -398,7 +398,7 @@ const DEFAULT_DISTILL_MESSAGES: ChatItem[] = [
   {
     id: 'welcome',
     role: 'assistant',
-    content: '请粘贴原始技能说明，或点击右侧某一块后告诉我需要怎样改写。',
+    content: 'Paste the original skill description, or select a section on the right and describe how it should be rewritten.',
   },
 ];
 const ENTERPRISE_AGENT_STORAGE_KEY = 'ultrarag_enterprise_agent_scope';
@@ -704,8 +704,8 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     )
       .catch((error) => {
         if (controller.signal.aborted) return;
-        updateMessage(activeJob.assistantId, '生成连接已断开，后端任务仍可继续。', { thinking: 'done' });
-        notify.error(error instanceof Error ? error.message : '恢复生成失败');
+        updateMessage(activeJob.assistantId, 'The generation connection was closed, but the backend task can continue.', { thinking: 'done' });
+        notify.error(error instanceof Error ? error.message : 'Failed to Resume Generation');
       })
       .finally(() => finishStream(controller));
   }, [activeJob, cacheKey, cacheReady, hydratedCacheKey]);
@@ -819,7 +819,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     const payload = parseInitialSkillPrompt(text);
     setLoading(true);
     setSourceAutoScroll(true);
-    setStreamStatus('正在生成 SOP 草稿');
+    setStreamStatus('Generate SOP Draft');
     let streamBuffer = '';
     let latestPreview = createStreamingDraftSeed(payload);
     let latestPreviewSignature = JSON.stringify(latestPreview);
@@ -830,7 +830,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     setTextDiffs([]);
     const assistantId = pushMessage('assistant', '', {
       thinking: 'running',
-      thinkingDetails: ['正在理解技能目标与输入信息'],
+      thinkingDetails: ['Understand Skill Target and Input Information'],
       thinkingOpen: false,
     });
     const baseJob: ActiveDistillJob = {
@@ -850,7 +850,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
         (item) => {
           trackActiveJobEvent(item, baseJob);
           if (item.event === 'status') {
-            appendThinkingDetail(assistantId, String(item.data.text || '正在处理'));
+            appendThinkingDetail(assistantId, String(item.data.text || 'Process'));
             return;
           }
           if (item.event === 'chunk_reset') {
@@ -870,7 +870,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
               latestPreview = preview;
               latestPreviewSignature = previewSignature;
               setDraft(preview);
-              setStreamStatus('正在解码技能结构');
+              setStreamStatus('Decoding Skill Structure');
             }
             return;
           }
@@ -903,7 +903,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
             return;
           }
           if (item.event === 'error') {
-            updateMessage(assistantId, String(item.data.message || '生成失败，当前草稿未变更。'), { thinking: 'done' });
+            updateMessage(assistantId, String(item.data.message || 'Generation failed. The current draft is unchanged.'), { thinking: 'done' });
             setActiveJob(null);
           }
         },
@@ -911,12 +911,12 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
       );
     } catch (error) {
       if (controller.signal.aborted && !manualStopRef.current) return;
-      appendThinkingDetail(assistantId, '生成失败，已保留当前草稿');
-      updateMessage(assistantId, '生成失败，当前草稿未变更。', { thinking: 'done' });
+      appendThinkingDetail(assistantId, 'Generation failed. The current draft was retained.');
+      updateMessage(assistantId, 'Generation failed. The current draft is unchanged.', { thinking: 'done' });
       if (controller.signal.aborted) {
-        notify.info('已停止生成');
+        notify.info('Stopped Generate');
       } else {
-        notify.error(error instanceof Error ? error.message : '生成失败');
+        notify.error(error instanceof Error ? error.message : 'Generation Failed');
       }
     } finally {
       finishStream(controller);
@@ -941,7 +941,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
         : allTargetPaths(editableDraft);
     const scopeLabel = targetLabel(targets, editableDraft);
     setLoading(true);
-    setStreamStatus('正在改写选中内容');
+    setStreamStatus('Rewriting Selected Content');
     const assistantId = pushMessage('assistant', '', {
       thinking: 'running',
       thinkingDetails: initialThinkingDetails || [`改写范围：${scopeLabel}`],
@@ -976,7 +976,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
         (item) => {
           trackActiveJobEvent(item, baseJob);
           if (item.event === 'status') {
-            appendThinkingDetail(assistantId, String(item.data.text || '正在处理'));
+            appendThinkingDetail(assistantId, String(item.data.text || 'Process'));
             return;
           }
           if (item.event === 'message_chunk') {
@@ -992,17 +992,17 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
             const nextWarnings = Array.isArray(item.data.warnings) ? item.data.warnings.map(String) : [];
             const nextToolSuggestions = normalizeToolSuggestions(item.data.tool_suggestions);
             const changedPaths = diffTargetPaths(previousDraft, nextDraft, targets);
-            const changedLabel = changedPaths.length > 0 ? targetLabel(changedPaths, nextDraft) : '未检测到结构变化';
+            const changedLabel = changedPaths.length > 0 ? targetLabel(changedPaths, nextDraft) : 'No Structural Changes Detected';
             appendThinkingDetail(assistantId, `模型返回改写结果：${changedLabel}`);
-            appendThinkingDetail(assistantId, '右侧已更新预览，等待确认或拒绝');
+            appendThinkingDetail(assistantId, 'Preview updated on the right; awaiting confirmation or rejection');
             animateDraftChange(previousDraft, nextDraft, changedPaths);
             setPendingChange({ assistantId, previousDraft, nextDraft, changedPaths });
             setSelectedPaths((current) => reconcileSelectedPaths(current, nextDraft));
-            setStreamStatus('改写完成');
+            setStreamStatus('Rewrite complete');
             if (!receivedMessageChunk) {
               updateMessage(
                 assistantId,
-                String(item.data.assistant_message || '已完成局部改写。'),
+                String(item.data.assistant_message || 'Completedpartial Rewrite.'),
                 {
                   thinking: 'done',
                   warnings: nextWarnings,
@@ -1031,7 +1031,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
             return;
           }
           if (item.event === 'error') {
-            updateMessage(assistantId, String(item.data.message || '改写失败，当前草稿未变更。'), { thinking: 'done' });
+            updateMessage(assistantId, String(item.data.message || 'Rewrite failed. The current draft is unchanged.'), { thinking: 'done' });
             setActiveJob(null);
           }
         },
@@ -1039,12 +1039,12 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
       );
     } catch (error) {
       if (controller.signal.aborted && !manualStopRef.current) return;
-      appendThinkingDetail(assistantId, '改写失败，已保留当前草稿');
-      updateMessage(assistantId, '改写失败，当前草稿未变更。', { thinking: 'done' });
+      appendThinkingDetail(assistantId, 'Rewrite failed. The current draft was retained.');
+      updateMessage(assistantId, 'Rewrite failed. The current draft is unchanged.', { thinking: 'done' });
       if (controller.signal.aborted) {
-        notify.info('已停止改写');
+        notify.info('Stopped Rewrite');
       } else {
-        notify.error(error instanceof Error ? error.message : '改写失败');
+        notify.error(error instanceof Error ? error.message : 'Rewrite Failed');
       }
     } finally {
       finishStream(controller);
@@ -1055,7 +1055,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     const targetDraft = lockNullableSkillIdForDraft(pendingChange?.nextDraft || draft, lockedSkillId);
     if (!targetDraft) return;
     if (!hasSkillContentChanges(targetDraft, lastSavedDraft)) {
-      notify.info('当前没有内容变化，无需保存草稿。');
+      notify.info('There are no changes to save as a draft.');
       return;
     }
     confirmPendingChange(false);
@@ -1070,7 +1070,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
   async function saveDraft() {
     if (!saveReviewDraft) return;
     if (!hasSkillContentChanges(saveReviewDraft, lastSavedDraft)) {
-      notify.info('当前没有内容变化，无需保存草稿。');
+      notify.info('There are no changes to save as a draft.');
       return;
     }
     let finalDraft: SkillCard = lockSkillIdForDraft(saveReviewDraft, lockedSkillId);
@@ -1121,7 +1121,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
         notify.success(renamedSkillId ? `SOP ID 已存在，已另存为 ${renamedSkillId}` : 'SOP 已保存');
       }
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to Save');
     }
   }
 
@@ -1135,7 +1135,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     abortRef.current = null;
     setLoading(false);
     setActiveJob(null);
-    setStreamStatus('已停止');
+    setStreamStatus('Stopped');
   }
 
   function trackActiveJobEvent(item: { event: string; data: Record<string, unknown> }, baseJob: ActiveDistillJob) {
@@ -1155,7 +1155,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
   function handleResumedJobEvent(job: ActiveDistillJob, item: { event: string; data: Record<string, unknown> }) {
     trackActiveJobEvent(item, job);
     if (item.event === 'status') {
-      appendThinkingDetail(job.assistantId, String(item.data.text || '正在处理'));
+      appendThinkingDetail(job.assistantId, String(item.data.text || 'Process'));
       return;
     }
     if (item.event === 'message_chunk') {
@@ -1173,7 +1173,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
       return;
     }
     if (item.event === 'error') {
-      updateMessage(job.assistantId, String(item.data.message || '生成失败'), { thinking: 'done' });
+      updateMessage(job.assistantId, String(item.data.message || 'Generation Failed'), { thinking: 'done' });
       setActiveJob(null);
       setLoading(false);
       return;
@@ -1181,7 +1181,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     if (item.event === 'job_complete') {
       const status = String(item.data.status || '');
       if (status === 'failed') {
-        updateMessage(job.assistantId, String(item.data.error || '生成失败'), { thinking: 'done' });
+        updateMessage(job.assistantId, String(item.data.error || 'Generation Failed'), { thinking: 'done' });
         setActiveJob(null);
       }
     }
@@ -1223,21 +1223,21 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     const previousDraft = lockNullableSkillIdForDraft(job.previousDraft || draft, lockedSkillId);
     if (!previousDraft) {
       setDraft(nextDraft);
-      updateMessage(job.assistantId, String(data.assistant_message || '已完成改写。'), { thinking: 'done' });
+      updateMessage(job.assistantId, String(data.assistant_message || 'Completed Rewrite.'), { thinking: 'done' });
       return;
     }
     const targets = job.targets?.length ? job.targets : allTargetPaths(previousDraft);
     const nextWarnings = Array.isArray(data.warnings) ? data.warnings.map(String) : [];
     const nextToolSuggestions = normalizeToolSuggestions(data.tool_suggestions);
     const changedPaths = diffTargetPaths(previousDraft, nextDraft, targets);
-    const changedLabel = changedPaths.length > 0 ? targetLabel(changedPaths, nextDraft) : '未检测到结构变化';
+    const changedLabel = changedPaths.length > 0 ? targetLabel(changedPaths, nextDraft) : 'No Structural Changes Detected';
     appendThinkingDetail(job.assistantId, `模型返回改写结果：${changedLabel}`);
-    appendThinkingDetail(job.assistantId, '右侧已更新预览，等待确认或拒绝');
+    appendThinkingDetail(job.assistantId, 'Preview updated on the right; awaiting confirmation or rejection');
     animateDraftChange(previousDraft, nextDraft, changedPaths);
     setPendingChange({ assistantId: job.assistantId, previousDraft, nextDraft, changedPaths });
     setSelectedPaths((current) => reconcileSelectedPaths(current, nextDraft));
-    setStreamStatus('改写完成');
-    updateMessage(job.assistantId, String(data.assistant_message || '已完成局部改写。'), {
+    setStreamStatus('Rewrite complete');
+    updateMessage(job.assistantId, String(data.assistant_message || 'Completedpartial Rewrite.'), {
       thinking: 'done',
       warnings: nextWarnings,
       toolSuggestions: nextToolSuggestions,
@@ -1255,7 +1255,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     if (loading) return;
     const suffix = file.name.toLowerCase().split('.').pop() || '';
     if (!['md', 'txt', 'doc', 'docx'].includes(suffix)) {
-      notify.error('仅支持 .md、.doc、.docx、.txt 文件');
+      notify.error('Only supports. md, . doc, . docx, . txt File');
       return;
     }
     const id = `file_${Date.now()}_${Math.random().toString(16).slice(2)}`;
@@ -1283,7 +1283,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
       setAttachments((current) =>
         current.map((item) =>
           item.id === id
-            ? { ...item, status: 'error', error: error instanceof Error ? error.message : '读取文件失败' }
+            ? { ...item, status: 'error', error: error instanceof Error ? error.message : 'Failed to read file' }
             : item,
         ),
       );
@@ -1352,12 +1352,12 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
       `正在抽取工具：${extractedSuggestions.map((item) => item.display_name || item.name).join('、')}`,
     );
     const existingSuggestions = suggestions.filter((suggestion) => toolSuggestionResolution(suggestion) === 'existing');
-    existingSuggestions.forEach((suggestion) => {
+    existingSuggestions.forEach((suggestion) =>{
       appendThinkingDetail(messageId, `已匹配现有工具：${suggestion.matched_tool_display_name || suggestion.display_name || suggestion.name}`);
     });
     if (pendingSuggestions.length === 0) return;
     appendThinkingDetail(messageId, '正在测试工具接口');
-    setStreamStatus('正在测试工具接口');
+    setStreamStatus('Test Tool Endpoint');
 
     let successCount = 0;
     let failureCount = 0;
@@ -1394,11 +1394,11 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     if ((!options.allowWhileLoading && loading) || suggestion.probeStatus === 'probing') return null;
     const args = options.sampleArguments || suggestion.sample_arguments || {};
     if (Object.keys(args).length === 0) {
-      if (!options.silent) notify.warning('缺少样例参数，无法测试接口');
+      if (!options.silent) notify.warning('Example parameters are required to test the endpoint.');
       const result: ToolProbeResponse = {
         success: false,
         inferred_output_schema: {},
-        error: { code: 'MISSING_SAMPLE_ARGUMENTS', message: '缺少样例参数，无法测试接口' },
+        error: { code: 'MISSING_SAMPLE_ARGUMENTS', message: 'Example parameters are required to test the endpoint.' },
       };
       setToolSuggestionPatch(messageId, suggestion.name, { probeStatus: 'error', probe_result: result });
       return result;
@@ -1420,22 +1420,22 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
         output_schema: nextOutputSchema || {},
       });
       if (result.success) {
-        if (!options.silent) notify.success('接口测试成功');
+        if (!options.silent) notify.success('Endpoint test passed');
       } else {
-        if (!options.silent) notify.error(result.error?.message || '接口测试失败');
+        if (!options.silent) notify.error(result.error?.message || 'Endpoint Test Failed');
       }
       return result;
     } catch (error) {
       const result: ToolProbeResponse = {
         success: false,
         inferred_output_schema: {},
-        error: { code: 'CLIENT_ERROR', message: error instanceof Error ? error.message : '接口测试失败' },
+        error: { code: 'CLIENT_ERROR', message: error instanceof Error ? error.message : 'Endpoint Test Failed' },
       };
       setToolSuggestionPatch(messageId, suggestion.name, {
         probeStatus: 'error',
         probe_result: result,
       });
-      if (!options.silent) notify.error(result.error?.message || '接口测试失败');
+      if (!options.silent) notify.error(result.error?.message || 'Endpoint Test Failed');
       return result;
     }
   }
@@ -1444,19 +1444,19 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     if (!toolDetail || !toolDetailMessageId) return;
     const parsed = parseJsonObject(probeArgsText);
     if (!parsed) {
-      notify.error('样例参数必须是 JSON 对象');
+      notify.error('Example Parametersmust is JSON object');
       return;
     }
     setToolSuggestionPatch(toolDetailMessageId, toolDetail.name, { sample_arguments: parsed });
     setToolDetail({ ...toolDetail, sample_arguments: parsed });
-    notify.success('样例参数已更新');
+    notify.success('Example Parameters Updated');
   }
 
   function probeToolDetail() {
     if (!toolDetail || !toolDetailMessageId) return;
     const parsed = parseJsonObject(probeArgsText);
     if (!parsed) {
-      notify.error('样例参数必须是 JSON 对象');
+      notify.error('Example Parametersmust is JSON object');
       return;
     }
     void probeToolSuggestion(toolDetailMessageId, { ...toolDetail, sample_arguments: parsed }, { sampleArguments: parsed });
@@ -1465,18 +1465,18 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
   async function confirmToolSuggestion(messageId: string, suggestion: ToolSuggestionItem) {
     if (loading) return;
     if (toolSuggestionResolution(suggestion) !== 'new_candidate') {
-      notify.warning('该工具不是可新增候选');
+      notify.warning('This tool is not an eligible candidate to add.');
       return;
     }
     if (!suggestion.probe_result?.success) {
-      notify.warning('请先测试接口成功后再新增工具');
+      notify.warning('Test the endpoint successfully before adding a tool.');
       return;
     }
     const nextSuggestions = nextToolSuggestionsWithPatch(messageId, suggestion.name, { status: 'accepted' });
     setToolSuggestionStatus(messageId, suggestion.name, 'accepted');
     const shouldCommit = toolSuggestionSelectionsComplete(nextSuggestions);
     if (!shouldCommit) {
-      notify.success('已确认，等待其他工具建议处理完成后统一更新 SOP');
+      notify.success('Confirmed. The SOP will update after all other tool suggestions are resolved.');
       return;
     }
     await commitToolSuggestionSelections(messageId, nextSuggestions);
@@ -1485,10 +1485,10 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
   async function commitToolSuggestionSelections(messageId: string, suggestions: ToolSuggestionItem[]) {
     const activeDraft = lockNullableSkillIdForDraft(pendingChange?.nextDraft || draft, lockedSkillId);
     const acceptedSuggestions = suggestions.filter(
-      (item) => toolSuggestionResolution(item) === 'new_candidate' && item.status === 'accepted',
+      (item) =>toolSuggestionResolution(item) === 'new_candidate' && item.status === 'accepted',
     );
     if (acceptedSuggestions.length === 0) {
-      notify.info('所有工具建议已拒绝，SOP 草稿未变更');
+      notify.info('All tool suggestions were rejected. The SOP draft is unchanged.');
       return;
     }
     try {
@@ -1615,10 +1615,10 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     if (loading) return;
     if (!hasUnsavedSkillChanges()) {
       setClearNewConfirm({
-        title: skillId ? '清空并新建 SOP？' : '清空当前改写？',
+        title: skillId ? 'Clear and New SOP?' : 'Clear Current Rewrite?',
         description: skillId
-          ? '清空只会进入一个新的 SOP 草稿工作台，不会删除或替换当前正在编辑的 SOP。'
-          : '当前技能没有未保存变更，确认清空当前改写内容和对话记录？',
+          ? 'Clearing only opens a new SOP draft workspace. It does not delete or replace the SOP being edited.'
+          : 'There are no unsaved skill changes. Clear the current rewrite and conversation history?',
       });
       return;
     }
@@ -1813,7 +1813,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     setTextDiffs([]);
     updateMessage(pendingChange.assistantId, undefined, { actionState: 'confirmed' });
     setPendingChange(null);
-    if (showToast) notify.success('已确认改写');
+    if (showToast) notify.success('Confirmed Rewrite');
   }
 
   function rejectPendingChange() {
@@ -1825,7 +1825,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     setTextDiffs([]);
     updateMessage(pendingChange.assistantId, undefined, { actionState: 'rejected' });
     setPendingChange(null);
-    notify.info('已拒绝改写并还原');
+    notify.info('Rewrite Rejected and Restored');
   }
 
   function requestEditHistoryMessage(item: ChatItem, index: number) {
@@ -1837,9 +1837,9 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     const text = visibleChatContent(item);
     try {
       await navigator.clipboard.writeText(text);
-      notify.success('已复制');
+      notify.success('Copied');
     } catch {
-      notify.error('复制失败');
+      notify.error('Copy Failed');
     }
   }
 
@@ -1908,7 +1908,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
       }
       await rewriteSelectedTarget(outgoingText, confirmedDraft, undefined, undefined, nextMessages);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '回退失败');
+      notify.error(error instanceof Error ? error.message : 'Revert Failed');
     }
   }
 
@@ -2006,16 +2006,14 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
     animationTimersRef.current = [];
   }
 
-  const pageTitle = mode === 'create' && !skillId ? '新建 SOP' : '编辑 SOP';
+  const pageTitle = mode === 'create' && !skillId ? 'New SOP' : 'Edit SOP';
 
   return (
     <div className={DISTILL_PAGE_CLASS}>
       <AppHeader className="shrink-0" onLogout={onLogout} userName={currentUser?.username} title={pageTitle} />
       <div className={DISTILL_ACTIONS_CLASS}>
         <UIButton variant="outline" className={RETURN_BUTTON_CLASS} onClick={() => navigate('/enterprise/skills')}>
-          <ArrowLeftOutlined />
-          返回
-        </UIButton>
+          <ArrowLeftOutlined />返回</UIButton>
       </div>
       <div className={WORKBENCH_CLASS}>
         <DistillSectionCard
@@ -2047,7 +2045,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                           onClick={() => toggleThinking(item.id)}
                         >
                           {item.thinking === 'running' ? <LoadingOutlined /> : <CheckOutlined />}
-                          <span>{item.thinking === 'running' ? '正在学习' : '学习记录'}</span>
+                          <span>{item.thinking === 'running' ? 'Learn' : 'Learning Record'}</span>
                           {item.thinkingOpen ? <DownOutlined /> : <RightOutlined />}
                         </button>
                         {item.thinkingOpen && (
@@ -2098,9 +2096,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                         />
                         <div className={CHAT_EDIT_ACTIONS_CLASS}>
                           <UIButton variant="outline" onClick={cancelEditingMessage}>取消</UIButton>
-                          <UIButton onClick={submitEditingMessage} disabled={!(editingMessage?.text || '').trim()}>
-                            发送
-                          </UIButton>
+                          <UIButton onClick={submitEditingMessage} disabled={!(editingMessage?.text || '').trim()}>发送</UIButton>
                         </div>
                       </div>
                     ) : (
@@ -2115,18 +2111,18 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                             {visibleChatContent(item)}
                           </div>
                         ) : item.role === 'assistant' && item.thinking === 'running' ? null : item.role === 'assistant' ? (
-                          '正在处理...'
+                          'Process. . .'
                         ) : null}
                         {item.role === 'user' && (
                           <div className={CHAT_HOVER_ACTIONS_CLASS}>
                             <span className={CHAT_TIME_CLASS}>{formatMessageTime(item.createdAt)}</span>
-                            <button type="button" className={CHAT_HOVER_BUTTON_CLASS} title="复制" onClick={() => void copyHistoryMessage(item)}>
+                            <button type="button" className={CHAT_HOVER_BUTTON_CLASS} title="Copy" onClick={() => void copyHistoryMessage(item)}>
                               <CopyGlyph />
                             </button>
                             <button
                               type="button"
                               className={CHAT_HOVER_BUTTON_CLASS}
-                              title="修改"
+                              title="Edit"
                               onClick={() => requestEditHistoryMessage(item, index)}
                               disabled={loading}
                             >
@@ -2180,7 +2176,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                               </div>
                               <div className={TOOL_SUGGESTION_ACTIONS_CLASS}>
                                 <span className={cn(TOOL_ACTION_GROUP_CLASS, TOOL_ACTION_GROUP_DETAIL_CLASS)}>
-                                  <SimpleTooltip title="查看详情">
+                                  <SimpleTooltip title="View Details">
                                     <UIButton
                                       className={TOOL_ACTION_BUTTON_CLASS}
                                       variant="ghost"
@@ -2193,7 +2189,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                                 </span>
                                 {canResolveSuggestion && (
                                   <span className={TOOL_ACTION_GROUP_CLASS}>
-                                    <SimpleTooltip title="确认新增">
+                                    <SimpleTooltip title="Confirm Add">
                                       <UIButton
                                         className={cn(TOOL_ACTION_BUTTON_CLASS, TOOL_ACTION_CONFIRM_CLASS)}
                                         variant="ghost"
@@ -2204,7 +2200,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                                         <CheckCircleOutlined />
                                       </UIButton>
                                     </SimpleTooltip>
-                                    <SimpleTooltip title="拒绝">
+                                    <SimpleTooltip title="Reject">
                                       <UIButton
                                         className={cn(TOOL_ACTION_BUTTON_CLASS, TOOL_ACTION_REJECT_CLASS)}
                                         variant="ghost"
@@ -2224,12 +2220,8 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                     )}
                     {item.actionState === 'pending' && (
                       <div className={CHAT_CONFIRM_CLASS}>
-                        <UIButton size="sm" onClick={() => confirmPendingChange()}>
-                          确认
-                        </UIButton>
-                        <UIButton size="sm" variant="outline" onClick={rejectPendingChange}>
-                          拒绝
-                        </UIButton>
+                        <UIButton size="sm" onClick={() => confirmPendingChange()}>确认</UIButton>
+                        <UIButton size="sm" variant="outline" onClick={rejectPendingChange}>拒绝</UIButton>
                       </div>
                     )}
                     {item.actionState === 'confirmed' && <div className={CHAT_DECISION_CLASS}>已确认</div>}
@@ -2247,9 +2239,9 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                       <FileTextOutlined />
                       <span className={UPLOAD_NAME_CLASS}>{attachment.name}</span>
                       <span className={UPLOAD_STATUS_CLASS}>
-                        {attachment.status === 'uploading' && '读取中'}
-                        {attachment.status === 'ready' && '已读取'}
-                        {attachment.status === 'error' && (attachment.error || '读取失败')}
+                        {attachment.status === 'uploading' && 'Read'}
+                        {attachment.status === 'ready' && 'Read'}
+                        {attachment.status === 'error' && (attachment.error || 'Read Failed')}
                       </span>
                       <UIButton
                         size="icon"
@@ -2276,8 +2268,8 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                 rows={4}
                 placeholder={
                   draft
-                    ? '说明你要如何改写右侧选中的部分'
-                    : '输入或粘贴需要整理的 SOP 流程说明'
+                    ? 'Describe how to rewrite the selected section on the right'
+                    : 'Enter or paste the SOP workflow description to organize.'
                 }
               />
               <div className={CHAT_ACTIONS_CLASS}>
@@ -2298,16 +2290,12 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                     />
                     <UIButton asChild variant="outline" disabled={uploadingFile || loading} className={CARD_OUTLINE_BUTTON_CLASS}>
                       <span>
-                        <UploadOutlined />
-                        上传文件
-                      </span>
+                        <UploadOutlined />上传文件</span>
                     </UIButton>
                   </label>
                   {loading && (
                     <UIButton variant="outline" className={CARD_OUTLINE_BUTTON_CLASS} onClick={stopStream}>
-                      <StopOutlined />
-                      停止
-                    </UIButton>
+                      <StopOutlined />停止</UIButton>
                   )}
                   <ModelConfigDropdown
                     models={modelConfigs}
@@ -2324,8 +2312,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                     onClick={() => void send()}
                   >
                     {loading ? <LoadingOutlined className="animate-spin" /> : <SendOutlined />}
-                    发送
-                  </UIButton>
+                    发送</UIButton>
                 </div>
               </div>
               </div>
@@ -2335,22 +2322,18 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
         <DistillSectionCard
           className={cn(SOURCE_CARD_CLASS, 'h-full min-h-0')}
           bodyClassName={DISTILL_CARD_BODY_CLASS}
-          title={viewMode === 'source' ? '源码' : '流程图'}
+          title={viewMode === 'source' ? 'Source Code' : 'Flowchart'}
           extra={
             <div className="flex flex-wrap justify-end gap-[8px]">
-              <UIButton variant="outline" className={CARD_OUTLINE_BUTTON_CLASS} disabled={loading} onClick={handleClearClick}>
-                清空
-              </UIButton>
-              <SimpleTooltip title={draft && !hasSaveableDraftChanges ? '当前没有内容变化' : ''}>
+              <UIButton variant="outline" className={CARD_OUTLINE_BUTTON_CLASS} disabled={loading} onClick={handleClearClick}>清空</UIButton>
+              <SimpleTooltip title={draft && !hasSaveableDraftChanges ? 'There are no changes.' : ''}>
                 <UIButton
                   variant="outline"
                   className={CARD_OUTLINE_BUTTON_CLASS}
                   disabled={!draft || loading || !hasSaveableDraftChanges}
                   onClick={() => openSaveReview()}
                 >
-                  <SaveOutlined />
-                  保存草稿
-                </UIButton>
+                  <SaveOutlined />保存草稿</UIButton>
               </SimpleTooltip>
             </div>
           }
@@ -2363,10 +2346,10 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                 onClick={() => setViewMode(viewMode === 'source' ? 'flow' : 'source')}
               >
                 {viewMode === 'source' ? <BranchesOutlined /> : <CodeOutlined />}
-                {viewMode === 'source' ? '显示流程' : '显示源码'}
+                {viewMode === 'source' ? 'Show Flow' : 'Show Source Code'}
               </UIButton>
               <UIButton variant="outline" className={CARD_OUTLINE_BUTTON_CLASS} disabled={!draft} onClick={toggleAllTargets}>
-                {allSelected ? '清空选择' : '全选'}
+                {allSelected ? 'Clear Select' : 'Select all'}
               </UIButton>
             </div>
           </div>
@@ -2412,7 +2395,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
       <KDialog
         open={clearConfirmOpen}
         onOpenChange={(open) => !open && setClearConfirmOpen(false)}
-        title="清空前是否保存？"
+        title="Clear before whether Save?"
         width={520}
         footer={
           <div className="flex flex-wrap justify-end gap-[8px]">
@@ -2423,31 +2406,24 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                 setClearConfirmOpen(false);
                 clearDistillWorkspace();
               }}
-            >
-              不保存清空
-            </UIButton>
+            >不保存清空</UIButton>
             <UIButton
               onClick={() => {
                 setClearConfirmOpen(false);
                 openSaveReview({ clearAfterSave: true });
               }}
-            >
-              保存并清空
-            </UIButton>
+            >保存并清空</UIButton>
           </div>
         }
       >
-        <p className="m-0 text-[14px] leading-[22px] text-foreground">
-          检测到当前 SOP 有未保存变更。你可以先保存当前内容；清空后会进入新的 SOP 草稿工作台，不会把原 SOP 替换为空。
-        </p>
+        <p className="m-0 text-[14px] leading-[22px] text-foreground">检测到当前 SOP 有未保存变更。你可以先保存当前内容；清空后会进入新的 SOP 草稿工作台，不会把原 SOP 替换为空。</p>
       </KDialog>
       <KDialog
         open={saveReviewOpen}
-        onOpenChange={(open) => !open && closeSaveReview()}
+        onOpenChange={(open) =>!open && closeSaveReview()}
         title="保存SOP版本"
         width={820}
-        footer={
-          <div className="flex flex-wrap justify-end gap-[8px]">
+        footer={<div className="flex flex-wrap justify-end gap-[8px]">
             <UIButton variant="outline" onClick={closeSaveReview}>取消</UIButton>
             <UIButton disabled={!saveReviewHasContentChanges} onClick={() => void saveDraft()}>保存</UIButton>
           </div>
@@ -2484,7 +2460,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
       <KDialog
         open={Boolean(toolDetail)}
         onOpenChange={(open) => !open && setToolDetail(null)}
-        title="工具详情"
+        title="Tool Details"
         width={1040}
         footer={
           <div className={cn(TOOL_SUGGESTION_DETAIL_FOOTER_CLASS, "flex flex-wrap justify-end gap-[8px]")}>
@@ -2497,7 +2473,7 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
                   onClick={probeToolDetail}
                 >
                   {toolDetail?.probeStatus === 'probing' ? <LoadingOutlined className="animate-spin" /> : <ApiOutlined />}
-                  {toolDetail?.probe_result ? '再次测试' : '测试接口'}
+                  {toolDetail?.probe_result ? 'Test Again' : 'Test Endpoint'}
                 </UIButton>
               </>
             )}
@@ -2555,8 +2531,8 @@ export default function DistillPage({ active = true, searchParamsOverride, curre
         <ConfirmDialog
           open
           onOpenChange={(open) => !open && setRerunConfirm(null)}
-          title="重新编辑这条消息？"
-          confirmText="确认回退"
+          title="Edit this message again?"
+          confirmText="Confirm Revert"
           destructive={false}
           description={
             <div>
@@ -2764,7 +2740,7 @@ function SourceNumberInput({
 function ActionCombobox({
   value,
   options,
-  placeholder = '选择一个动作',
+  placeholder = 'Select one Action',
   onSelect,
 }: {
   value?: string;
@@ -2926,7 +2902,7 @@ function SkillSource({
       const previousId = String(currentNode.node_id || currentNode.step_id || `node_${index + 1}`);
       const nextId = String(listValue || '').trim();
       if (!nextId) {
-        notify.warning('节点 ID 不能为空');
+        notify.warning('Node ID cannot be empty');
         return;
       }
       const duplicated = next.nodes.some((node, nodeIndex) => (
@@ -2981,7 +2957,7 @@ function SkillSource({
         next_node_id: targetId,
         condition: '',
         priority,
-        label: targetId ? '新增流转' : '',
+        label: targetId ? 'Add Transition' : '',
       },
     ];
     onEdit(next, stepTargetPath(index));
@@ -3010,8 +2986,8 @@ function SkillSource({
     const newNode = {
       node_id: newNodeId,
       type: 'collect_info',
-      name: '新增节点',
-      instruction: '说明这个节点要完成的目标。',
+      name: 'Add Node',
+      instruction: 'Describe the goal this node must complete.',
       optional: false,
       condition: '',
       expected_user_info: [],
@@ -3034,7 +3010,7 @@ function SkillSource({
           edges[edgeIndex] = {
             ...edges[edgeIndex],
             next_node_id: newNodeId,
-            label: String(edges[edgeIndex].label || '').trim() || '进入新增节点',
+            label: String(edges[edgeIndex].label || '').trim() || 'Enter Add Node',
           };
         });
         const maxPriority = Math.max(...directEdgeIndexes.map((edgeIndex, localIndex) => edgePriority(edges[edgeIndex], localIndex)));
@@ -3054,7 +3030,7 @@ function SkillSource({
           next_node_id: newNodeId,
           condition: '',
           priority: sourcePriority,
-          label: '进入新增节点',
+          label: 'Enter Add Node',
         });
         edges.push({
           source_node_id: newNodeId,
@@ -3082,7 +3058,7 @@ function SkillSource({
         next_node_id: newNodeId,
         condition: '',
         priority: sourcePriority,
-        label: '进入新增节点',
+        label: 'Enter Add Node',
       });
       const previousTerminalIds = asStringList(next.terminal_node_ids);
       next.terminal_node_ids = previousTerminalIds.length > 0
@@ -3103,7 +3079,7 @@ function SkillSource({
   function confirmDeleteNode(index: number) {
     const nodes = normalizeSkillNodes(skill);
     if (nodes.length <= 1) {
-      notify.warning('至少需要保留一个节点');
+      notify.warning('At least one node is required.');
       return;
     }
     setDeleteNodeIndex(index);
@@ -3142,11 +3118,10 @@ function SkillSource({
     return (
       <ConfirmDialog
         open
-        onOpenChange={(open) => !open && setDeleteNodeIndex(null)}
+        onOpenChange={(open) =>!open && setDeleteNodeIndex(null)}
         title={`确认删除 Node ${index + 1}：${String(node.name || nodeId)}？`}
         confirmText="确认删除"
-        description={
-          <div className={NODE_DELETE_CONFIRM_CLASS}>
+        description={<div className={NODE_DELETE_CONFIRM_CLASS}>
             <p>删除后会同时移除所有连接到这个节点、或从这个节点发出的流转规则。</p>
             <strong>将受影响的连接</strong>
             <ul>
@@ -3196,7 +3171,7 @@ function SkillSource({
       <div className={SOURCE_GROUP_TITLE_CLASS}>基础信息</div>
       <SelectableTarget
         className={distillSourceSectionClass('basic', selectedPaths, highlightedPaths, updatingPaths, dirtyPaths)}
-        target={{ path: 'basic', label: '基础信息' }}
+        target={{ path: 'basic', label: 'Basic Information' }}
         onToggle={onToggle}
       >
         {selectedPaths.includes('basic') && <span className={SELECTION_MARK_CLASS}><CheckOutlined /></span>}
@@ -3225,26 +3200,23 @@ function SkillSource({
         <div className={cn(NODE_INSERT_ROW_CLASS, NODE_INSERT_ROW_EDGE_CLASS)}>
           <UIButton variant="outline" size="sm" className={NODE_INSERT_BUTTON_CLASS} onClick={() => insertNodeBetween(-1)}>
             <PlusOutlined />
-            {steps.length > 0 ? '在最前新增节点' : '新增第一个节点'}
-          </UIButton>
+            {steps.length >0 ? '在最前新增节点' : 'Add No. one Node'}</UIButton>
         </div>
         {steps.map((step, index) => {
           const stepId = String(step.node_id || step.step_id || `node_${index + 1}`);
           const path = stepTargetPath(index);
           const outgoingEdges = edgeMap[stepId] || [];
           const nodeState = [
-            stepId === startNodeId ? '起始节点' : '',
-            Boolean(step.optional) ? '可选' : '必选',
-            terminalNodeIds.has(stepId) ? '终止节点' : '流程节点',
+            stepId === startNodeId ? 'Start Node' : '',
+            Boolean(step.optional) ? 'Optional' : 'Required',
+            terminalNodeIds.has(stepId) ? 'Terminal Node' : 'Flow Node',
           ].filter(Boolean).join(' · ');
           return (
             <div className={SOURCE_STEP_BLOCK_CLASS} key={path}>
               {index > 0 && (
                 <div className={NODE_INSERT_ROW_CLASS}>
                   <UIButton variant="outline" size="sm" className={NODE_INSERT_BUTTON_CLASS} onClick={() => insertNodeBetween(index - 1)}>
-                    <PlusOutlined />
-                    在 Node {index} 和 Node {index + 1} 之间新增节点
-                  </UIButton>
+                    <PlusOutlined />在 Node {index} 和 Node {index + 1} 之间新增节点</UIButton>
                 </div>
               )}
               <SelectableTarget
@@ -3263,9 +3235,7 @@ function SkillSource({
                     />
                     <EditableSourceField>
                       <UIButton variant="destructive" size="sm" onClick={() => confirmDeleteNode(index)}>
-                        <DeleteOutlined />
-                        删除节点
-                      </UIButton>
+                        <DeleteOutlined />删除节点</UIButton>
                     </EditableSourceField>
                   </div>
                   <div className={SOURCE_META_LIST_CLASS}>
@@ -3302,7 +3272,7 @@ function SkillSource({
                       onUpdate={(edgeIndex, patch) => updateEdge(index, edgeIndex, patch)}
                       onDelete={(edgeIndex) => deleteEdge(index, edgeIndex)}
                     />
-                    <SourceJsonLine label="知识范围" value={step.knowledge_scope} />
+                    <SourceJsonLine label="Knowledge Scope" value={step.knowledge_scope} />
                     <EditableRetryPolicyLine
                       value={step.retry_policy}
                       onChange={(value) => editStep(index, 'retry_policy', value)}
@@ -3316,9 +3286,7 @@ function SkillSource({
         {steps.length > 0 && (
           <div className={cn(NODE_INSERT_ROW_CLASS, NODE_INSERT_ROW_EDGE_CLASS)}>
             <UIButton variant="outline" size="sm" className={NODE_INSERT_BUTTON_CLASS} onClick={() => insertNodeBetween(steps.length - 1)}>
-              <PlusOutlined />
-              在最后新增节点
-            </UIButton>
+              <PlusOutlined />在最后新增节点</UIButton>
           </div>
         )}
       </div>
@@ -3398,11 +3366,11 @@ function SkillFlow({
     <>
       <div className={FLOW_ZOOM_TOOLBAR_CLASS} aria-label="流程图缩放">
         <span className="shrink-0">缩放</span>
-        <UIButton variant="outline" size="sm" className={FLOW_ZOOM_STEP_BUTTON_CLASS} onClick={() => updateZoom(flowZoom - 0.08)} aria-label="缩小">
+        <UIButton variant="outline" size="sm" className={FLOW_ZOOM_STEP_BUTTON_CLASS} onClick={() => updateZoom(flowZoom - 0.08)} aria-label="Zoom Out">
           -
         </UIButton>
         <span className={FLOW_ZOOM_VALUE_CLASS}>{Math.round(flowZoom * 100)}%</span>
-        <UIButton variant="outline" size="sm" className={FLOW_ZOOM_STEP_BUTTON_CLASS} onClick={() => updateZoom(flowZoom + 0.08)} aria-label="放大">
+        <UIButton variant="outline" size="sm" className={FLOW_ZOOM_STEP_BUTTON_CLASS} onClick={() => updateZoom(flowZoom + 0.08)} aria-label="Zoom In">
           +
         </UIButton>
         <UIButton
@@ -3411,9 +3379,7 @@ function SkillFlow({
           className={flowZoomPresetButtonClass(isFitZoom)}
           aria-pressed={isFitZoom}
           onClick={() => updateZoom(0.64)}
-        >
-          适配
-        </UIButton>
+        >适配</UIButton>
         <UIButton
           variant="outline"
           size="sm"
@@ -3477,7 +3443,7 @@ function SkillFlow({
             >
               <SelectableTarget
                 className={distillFlowNodeClass('basic', true, selectedPaths, highlightedPaths, updatingPaths, dirtyPaths)}
-                target={{ path: 'basic', label: '基础信息' }}
+                target={{ path: 'basic', label: 'Basic Information' }}
                 onToggle={onToggle}
               >
                 {selectedPaths.includes('basic') && <span className={SELECTION_MARK_CLASS}><CheckOutlined /></span>}
@@ -3489,10 +3455,10 @@ function SkillFlow({
                   <FlowMetaRow label="业务域">
                     <span className={FLOW_CHIP_CLASS}>{skill.business_domain || '-'}</span>
                   </FlowMetaRow>
-                  <FlowMetaRow label="必填信息">
+                  <FlowMetaRow label="Required Information">
                     <PlainChipList values={skill.required_info} />
                   </FlowMetaRow>
-                  <FlowMetaRow label="触发意图">
+                  <FlowMetaRow label="Trigger Intent">
                     <PlainChipList values={skill.trigger_intents} />
                   </FlowMetaRow>
                 </div>
@@ -3558,7 +3524,7 @@ function SkillFlowNodeCard({
   const path = stepTargetPath(index);
   const expectedInfo = asStringList(step.expected_user_info);
   const actionList = asStringList(step.allowed_actions);
-  const instruction = String(step.instruction || '暂无说明');
+  const instruction = String(step.instruction || 'No description');
   return (
     <div className={FLOW_NODE_SHELL_CLASS}>
       <SelectableTarget
@@ -3581,7 +3547,7 @@ function SkillFlowNodeCard({
         <div className={FLOW_COMPACT_META_CLASS}>
           {expectedInfo.length > 0 && (
             <div className={FLOW_COMPACT_ROW_CLASS}>
-              <span>字段</span>
+              <span>字Section</span>
               <PlainChipList values={expectedInfo.slice(0, 4)} />
             </div>
           )}
@@ -3623,7 +3589,7 @@ function PlainChipList({ values }: { values: unknown }) {
 
 function skillGraphSteps(skill: SkillCard): Array<Record<string, unknown>> {
   if (Array.isArray(skill.nodes) && skill.nodes.length > 0) {
-    return skill.nodes.map((node, index) => ({
+    return skill.nodes.map((node, index) =>({
       step_id: node.node_id || `node_${index + 1}`,
       node_id: node.node_id || `node_${index + 1}`,
       type: node.type || 'collect_info',
@@ -3701,7 +3667,7 @@ function uniqueNodeId(nodes: Array<Record<string, unknown>>, preferred: string):
 
 function nodeDisplayNameById(nodes: Array<Record<string, unknown>>, nodeId: string): string {
   const index = nodes.findIndex((node) => String(node.node_id || node.step_id || '') === nodeId);
-  if (index < 0) return nodeId || '未指定节点';
+  if (index < 0) return nodeId || 'Node Not Specified';
   const node = nodes[index];
   return `Node ${index + 1} · ${String(node.name || nodeId)}`;
 }
@@ -3814,7 +3780,7 @@ function buildSkillFlowCanvasLayout(
       id: `root_${startNode.nodeId}`,
       kind: 'root',
       labelTone: 'root',
-      label: '开始',
+      label: 'Start',
       title: `开始 -> ${nodeNameMap[startNode.nodeId] || startNode.nodeId}`,
       path: forwardFlowPath(sourceX, sourceY, targetX, targetY, laneY),
       labelX: labelAnchor.x,
@@ -4233,10 +4199,10 @@ function incomingEdgeLabel(edge: Record<string, unknown>, nodeNameMap: Record<st
   const detail = label && condition ? `${label}（${condition}）` : label || condition;
   if (route && detail) return `${route}：${detail}`;
   if (route) return route;
-  return detail || '流转';
+  return detail || 'Transition';
 }
 
-function edgeDisplayLabel(edge: Record<string, unknown>, nodeNameMap: Record<string, string> = {}): string {
+function edgeDisplayLabel(edge: Record<string, unknown>, nodeNameMap: Record<string, string>= {}): string {
   const label = String(edge.label || '').trim();
   if (label) return label;
   const condition = conditionNaturalText(String(edge.condition || '')).trim();
@@ -4247,7 +4213,7 @@ function edgeDisplayLabel(edge: Record<string, unknown>, nodeNameMap: Record<str
 }
 
 function normalizedEdgeLabel(edge: Record<string, unknown>, nodeNameMap: Record<string, string> = {}): string {
-  return edgeDisplayLabel(edge, nodeNameMap).replace(/\s+/g, ' ').trim() || '流转';
+  return edgeDisplayLabel(edge, nodeNameMap).replace(/\s+/g, ' ').trim() || 'Transition';
 }
 
 function edgeTargetName(edge: Record<string, unknown>, nodeNameMap: Record<string, string> = {}): string {
@@ -4298,7 +4264,7 @@ function flowEdgeDisplayLabel(
     return `并行执行 · ${targetName}`;
   }
   const hasExplicitLabel = Boolean(String(edge.label || '').trim() || String(edge.condition || '').trim());
-  if (siblingCount > 1 && targetName && (hasDuplicateSourceLabel || !hasExplicitLabel)) {
+  if (siblingCount >1 && targetName && (hasDuplicateSourceLabel || !hasExplicitLabel)) {
     return `${label} · 到${targetName}`;
   }
   return label;
@@ -4316,7 +4282,7 @@ function sourceEdgeSummary(
   const hasPriority = edge.priority !== undefined && edge.priority !== null && String(edge.priority).trim() !== '';
   const priority = hasPriority && typeof edge.priority === 'number' ? edge.priority : hasPriority && Number.isFinite(Number(edge.priority)) ? Number(edge.priority) : index;
   const prefix = label || condition;
-  const parallelText = hasDuplicateSiblingEdgeLabel(edge, siblingEdges, nodeNameMap) ? '并行执行 · ' : '';
+  const parallelText = hasDuplicateSiblingEdgeLabel(edge, siblingEdges, nodeNameMap) ? '并Parallel Execution · ' : '';
   const priorityText = hasPriority && Number.isFinite(priority) ? ` · 优先级 ${priority}` : '';
   return `${parallelText}${prefix ? `${prefix} -> ` : ''}${targetName}${priorityText}`;
 }
@@ -4328,7 +4294,7 @@ function compactEdgeLabel(value: string): string {
 }
 
 function nodeTypeLabel(type: string): string {
-  return NODE_TYPE_OPTIONS.find((item) => item.value === type)?.label || type || '节点';
+  return NODE_TYPE_OPTIONS.find((item) => item.value === type)?.label || type || 'Node';
 }
 
 function knowledgeScopeLabels(value: unknown): string[] {
@@ -4359,7 +4325,7 @@ function sourceInputStyle(value: string, multiline = false): CSSProperties {
 
 function previewSourceText(value: string): string {
   const text = value.replace(/\s+/g, ' ').trim();
-  if (!text) return '暂无节点说明';
+  if (!text) return 'No node description';
   return text.length > 96 ? `${text.slice(0, 96)}...` : text;
 }
 
@@ -4440,11 +4406,11 @@ function EditableSourceTextLine({
                 onClick={() => setCollapsed((current) => !current)}
               >
                 <span className={cn(SOURCE_COLLAPSIBLE_PREVIEW_CLASS, !collapsed && SOURCE_COLLAPSIBLE_PREVIEW_MUTED_CLASS)}>
-                  {collapsed ? previewSourceText(value) : '正在编辑节点说明'}
+                  {collapsed ? previewSourceText(value) : 'Edit Node Description'}
                 </span>
                 <span className={SOURCE_COLLAPSIBLE_TOGGLE_CLASS}>
                   {collapsed ? <RightOutlined /> : <DownOutlined />}
-                  {collapsed ? '展开' : '收起'}
+                  {collapsed ? 'Expand' : 'Collapse'}
                 </span>
               </button>
               {!collapsed && (
@@ -4576,7 +4542,7 @@ function EditableConditionLine({
             <AutoGrowTextarea
               className={cn(SOURCE_EDIT_INPUT_CLASS, CONDITION_INPUT_CLASS)}
               value={naturalValue}
-              placeholder="用一句话描述什么时候进入，例如：用户已经提供商品名称后进入"
+              placeholder="Describe when to enter in one sentence, for example: enter after the user provides a product name."
               minRows={1}
               onChange={(event) => onChange(event.target.value)}
             />
@@ -4773,7 +4739,7 @@ function EditableActionList({
     }
     const duplicateIndex = next.findIndex((item, itemIndex) => item === nextAction && itemIndex !== index);
     if (duplicateIndex >= 0) {
-      notify.info('这个动作已经添加过了');
+      notify.info('This action has already been added');
       setEditingIndex(null);
       return;
     }
@@ -4798,7 +4764,7 @@ function EditableActionList({
       <ActionCombobox
         value={value || undefined}
         options={mergedOptions}
-        placeholder="选择一个动作"
+        placeholder="Select one Action"
         onSelect={(nextValue) => commitAction(index, String(nextValue || ''))}
       />
     );
@@ -4834,9 +4800,7 @@ function EditableActionList({
         )}
         {editingIndex === null && (
           <button type="button" className={SOURCE_ACTION_ADD_CLASS} onClick={() => setEditingIndex(actions.length)}>
-            <PlusOutlined />
-            新增动作
-          </button>
+            <PlusOutlined />新增动作</button>
         )}
       </div>
       <span className={SOURCE_EDIT_HINT_CLASS}>每次新增一个动作；点击已有动作可重新选择。</span>
@@ -4875,12 +4839,10 @@ function EditableFlowRulesLine({
             <div className={FLOW_RULE_HEAD_CLASS}>
               <span>从 {nodeDisplayNameById(nodes, sourceNodeId)} 出发</span>
               <UIButton variant="outline" size="sm" className={PILL_OUTLINE_BUTTON_CLASS} onClick={onAdd}>
-                <PlusOutlined />
-                新增规则
-              </UIButton>
+                <PlusOutlined />新增规则</UIButton>
             </div>
             {orderedEdges.length === 0 ? (
-              <div className={FLOW_RULE_EMPTY_CLASS}>{terminal ? '当前节点是终止节点，默认流程结束。' : '还没有后续节点，请新增流转规则。'}</div>
+              <div className={FLOW_RULE_EMPTY_CLASS}>{terminal ? '当前节点是终止节点，默认流程结束。' : 'There is no next node. Add a transition rule.'}</div>
             ) : (
               <div className={FLOW_RULE_LIST_CLASS}>
                 {orderedEdges.map(({ edge, index }) => (
@@ -5074,7 +5036,7 @@ function ActionChip({
   className?: string;
 }) {
   const toolName = toolNameFromAction(action);
-  const description = toolName ? toolDescriptions[toolName] || '当前工具配置中暂无描述' : '';
+  const description = toolName ? toolDescriptions[toolName] || 'No description for the current tool configuration' : '';
   const status = toolName ? toolStatuses[toolName] || 'incomplete' : '';
   const variant = className.includes('removed')
     ? 'removed'
@@ -5183,13 +5145,13 @@ function actionsFromDiffText(value: string): string[] {
 }
 
 function parseInitialSkillPrompt(text: string): { title: string; raw_content: string } {
-  return { title: '新SOP', raw_content: text.trim() };
+  return { title: 'New SOP', raw_content: text.trim() };
 }
 
 function createStreamingDraftSeed(payload: { title: string; raw_content: string }): SkillCard {
   return {
     skill_id: `skill_${slugSegment(payload.title) || 'preview'}`,
-    name: payload.title || '新SOP',
+    name: payload.title || 'New SOP',
     version: '1.0.0',
     business_domain: '',
     description: payload.raw_content.slice(0, 120),
@@ -5248,7 +5210,7 @@ function parseCompleteStreamSkill(streamText: string): SkillCard | null {
     if (!isRecord(draft)) return null;
     return {
       skill_id: stringValue(draft.skill_id, 'skill_preview'),
-      name: stringValue(draft.name, '新SOP'),
+      name: stringValue(draft.name, 'New SOP'),
       version: stringValue(draft.version, '1.0.0'),
       business_domain: stringValue(draft.business_domain, ''),
       description: stringValue(draft.description, ''),
@@ -5304,7 +5266,7 @@ function extractNodePreview(source: string): Array<Record<string, unknown>> {
     .filter((node): node is Record<string, unknown> => Boolean(node));
 }
 
-function parseNodeFragment(fragment: string, index: number): Record<string, unknown> | null {
+function parseNodeFragment(fragment: string, index: number): Record<string, unknown>| null {
   try {
     const parsed = JSON.parse(fragment) as unknown;
     if (isRecord(parsed)) return normalizeNodePreview(parsed, index);
@@ -5566,16 +5528,16 @@ async function fileToBase64(file: File): Promise<string> {
 }
 
 function filenameTitle(filename: string): string {
-  return filename.replace(/\.[^.]+$/, '').trim() || '新SOP';
+  return filename.replace(/\.[^.]+$/, '').trim() || 'New SOP';
 }
 
-const uploadContentMarker = '上传文档内容：';
+const uploadContentMarker = 'Upload Document Content:';
 
 function buildOutgoingText(input: string, attachments: UploadAttachment[]): string {
   const text = input.trim();
   const attachmentText = attachments
     .filter((item) => item.status === 'ready' && item.text?.trim())
-    .map((item) => `文件：${item.name}\n${item.text?.trim() || ''}`)
+    .map((item) =>`文件：${item.name}\n${item.text?.trim() || ''}`)
     .join('\n\n');
   return [text, attachmentText ? `上传文档内容：\n${attachmentText}` : ''].filter(Boolean).join('\n\n');
 }
@@ -5588,7 +5550,7 @@ function visibleChatContent(item: ChatItem): string {
 function buildEditedOutgoingText(item: ChatItem, displayText: string): string {
   const source = item.outgoingText || item.content;
   const markerIndex = source.indexOf(uploadContentMarker);
-  if (markerIndex < 0) return displayText.trim();
+  if (markerIndex< 0) return displayText.trim();
   const uploadContent = source.slice(markerIndex).trim();
   return [displayText.trim(), uploadContent].filter(Boolean).join('\n\n');
 }
@@ -5653,7 +5615,7 @@ function normalizeToolSuggestions(value: unknown): ToolSuggestionItem[] {
       name: String(item.name || '').trim(),
       display_name: typeof item.display_name === 'string' ? item.display_name : undefined,
       description: typeof item.description === 'string' ? item.description : undefined,
-      bucket: typeof item.bucket === 'string' && item.bucket.trim() ? item.bucket.trim() : '技能自发现工具',
+      bucket: typeof item.bucket === 'string' && item.bucket.trim() ? item.bucket.trim() : 'Tools Discovered by the Skill',
       tool_type: item.tool_type === 'mcp' ? 'mcp' : 'http',
       method: typeof item.method === 'string' ? item.method : 'POST',
       url: typeof item.url === 'string' ? item.url : '',
@@ -5697,21 +5659,21 @@ function toolSuggestionTitle(suggestion: ToolSuggestionItem): string {
 
 function toolSuggestionResolutionLabel(suggestion: ToolSuggestionItem): string {
   const status = toolSuggestionResolution(suggestion);
-  if (status === 'existing') return '已匹配现有工具';
-  if (status === 'incomplete') return '工具信息不足';
-  return '可新增候选';
+  if (status === 'existing') return 'Matched Existing Tool';
+  if (status === 'incomplete') return 'Tool Information Insufficient';
+  return 'Candidates Available to Add';
 }
 
 function toolSuggestionStatusText(suggestion: ToolSuggestionItem): string {
-  if (suggestion.status === 'accepted') return '已确认';
-  if (suggestion.status === 'created') return '已新增';
-  if (suggestion.status === 'rejected') return '已拒绝';
-  if (suggestion.probeStatus === 'probing') return '测试中';
-  if (suggestion.probe_result?.success) return '测试通过';
-  if (suggestion.probe_result && !suggestion.probe_result.success) return '测试失败';
-  if (toolSuggestionResolution(suggestion) === 'existing') return '已存在';
-  if (toolSuggestionResolution(suggestion) === 'incomplete') return '信息不足';
-  return '待新增';
+  if (suggestion.status === 'accepted') return 'Confirmed';
+  if (suggestion.status === 'created') return 'Added';
+  if (suggestion.status === 'rejected') return 'Rejected';
+  if (suggestion.probeStatus === 'probing') return 'Testing';
+  if (suggestion.probe_result?.success) return 'Test Passed';
+  if (suggestion.probe_result && !suggestion.probe_result.success) return 'Test Failed';
+  if (toolSuggestionResolution(suggestion) === 'existing') return 'Already Exists';
+  if (toolSuggestionResolution(suggestion) === 'incomplete') return 'Information Insufficient';
+  return 'Pending Addition';
 }
 
 function toolSuggestionStatusClass(suggestion: ToolSuggestionItem): ToolStatusBadgeVariant {
@@ -5774,7 +5736,7 @@ function readDistillCache(key: string): DistillCacheSnapshot | null {
       attachments: Array.isArray(parsed.attachments)
         ? parsed.attachments.filter((item): item is UploadAttachment => isRecord(item)).map((item) => ({
             id: String(item.id || `file_${Date.now()}_${Math.random().toString(16).slice(2)}`),
-            name: String(item.name || '未命名文件'),
+            name: String(item.name || 'Untitled File'),
             status: item.status === 'error' ? 'error' : 'ready',
             text: typeof item.text === 'string' ? item.text : undefined,
             error: typeof item.error === 'string' ? item.error : undefined,
@@ -6179,7 +6141,7 @@ function toolPayloadFromSuggestion(suggestion: ToolSuggestionItem, skillId?: str
     name: suggestion.name,
     display_name: suggestion.display_name || suggestion.name,
     description: suggestion.description || suggestion.reason || '',
-    bucket: suggestion.bucket || '技能自发现工具',
+    bucket: suggestion.bucket || 'Tools Discovered by the Skill',
     tool_type: suggestion.tool_type || 'http',
     method: suggestion.method || 'POST',
     url: suggestion.url || `/api/mock/${suggestion.name.replace(/\./g, '/')}`,
@@ -6203,7 +6165,7 @@ function toolReadFromSuggestion(suggestion: ToolSuggestionItem, skillId?: string
     name: suggestion.name,
     display_name: suggestion.display_name || suggestion.name,
     description: suggestion.description || suggestion.reason || '',
-    bucket: suggestion.bucket || '技能自发现工具',
+    bucket: suggestion.bucket || 'Tools Discovered by the Skill',
     tool_type: suggestion.tool_type || 'http',
     method: suggestion.method || 'POST',
     url: suggestion.url || `/api/mock/${suggestion.name.replace(/\./g, '/')}`,
@@ -6228,22 +6190,22 @@ function upsertToolRead(current: ToolRead[], nextTool: ToolRead): ToolRead[] {
 
 function fieldLabel(field: string): string {
   const labels: Record<string, string> = {
-    skill_id: '技能 ID',
-    name: '名称',
-    version: '版本',
-    business_domain: '业务域',
-    description: '描述',
-    trigger_intents: '触发意图',
-    user_utterance_examples: '示例话术',
-    goal: '目标',
-    required_info: '必填信息',
-    response_rules: '回复规则',
-    step_id: '节点 ID',
-    type: '节点类型',
-    condition: '条件',
-    instruction: '节点说明',
-    expected_user_info: '期望字段',
-    allowed_actions: '允许动作',
+    skill_id: 'Skill ID',
+    name: 'Name',
+    version: 'Version',
+    business_domain: 'Business Domain',
+    description: 'Description',
+    trigger_intents: 'Trigger Intent',
+    user_utterance_examples: 'Example Script',
+    goal: 'Target',
+    required_info: 'Required Information',
+    response_rules: 'Response Rules',
+    step_id: 'Node ID',
+    type: 'Node Type',
+    condition: 'Condition',
+    instruction: 'Node description',
+    expected_user_info: 'Expected Fields',
+    allowed_actions: 'Allowed actions',
   };
   return labels[field] || field;
 }
@@ -6329,7 +6291,7 @@ function diffTargetLabel(path: string, skill: SkillCard | null): string {
 
 function targetLabel(paths: string[], skill: SkillCard): string {
   const labels = paths.map((path) => {
-    if (path === 'basic') return '基础信息';
+    if (path === 'basic') return 'Basic Information';
     const stepIndex = stepIndexFromPath(path);
     if (stepIndex !== null) {
       const index = stepIndex;

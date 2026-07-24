@@ -94,15 +94,15 @@ export default function ScheduledDraftCard({
   const scheduleValue = scheduleEditValue(editableDraft);
   const validateDraft = (nextDraft: ScheduledTaskDraftRead) => {
     if (!nextDraft.title.trim()) {
-      notify.warning('请输入定时任务名称');
+      notify.warning('Enter Scheduled Task Name');
       return false;
     }
     if (!nextDraft.prompt.trim()) {
-      notify.warning('请输入执行内容');
+      notify.warning('Enter Execution Content');
       return false;
     }
     if (!scheduleEditValue(nextDraft).trim()) {
-      notify.warning('请输入执行计划');
+      notify.warning('Enter Execution Plan');
       return false;
     }
     return true;
@@ -135,7 +135,7 @@ export default function ScheduledDraftCard({
             <StaffdeckIcon name={created ? 'check' : 'clock'} size={18} />
           </div>
           <div className="grid min-w-0 gap-[2px]">
-            <div className={CHAT_DRAFT_KICKER_CLASS}>{created ? '定时任务已创建' : '定时任务草案'}</div>
+            <div className={CHAT_DRAFT_KICKER_CLASS}>{created ? 'Scheduled task created.' : 'Scheduled Task Draft'}</div>
             {editing ? (
               <Input
                 className="h-[30px]"
@@ -150,9 +150,7 @@ export default function ScheduledDraftCard({
         <div className={CHAT_DRAFT_TOP_ACTIONS_CLASS}>
           {created ? (
             <span className={CHAT_DRAFT_CREATED_BADGE_CLASS}>
-              <StaffdeckIcon name="check" size={13} />
-              已创建
-            </span>
+              <StaffdeckIcon name="check" size={13} />已创建</span>
           ) : editing ? (
             <>
               <Button size="sm" onClick={completeEdit}>完成</Button>
@@ -163,16 +161,12 @@ export default function ScheduledDraftCard({
                   setEditableDraft(draft);
                   setEditing(false);
                 }}
-              >
-                取消
-              </Button>
+              >取消</Button>
             </>
           ) : (
             <>
               <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
-                <StaffdeckIcon name="edit" size={14} />
-                编辑
-              </Button>
+                <StaffdeckIcon name="edit" size={14} />编辑</Button>
               <Button size="sm" variant="ghost" onClick={onDismiss}>忽略</Button>
             </>
           )}

@@ -59,8 +59,7 @@ function NavChevron({
       <IconChevronDown
         className={cn('size-[14px]', direction === 'prev' ? 'rotate-90' : '-rotate-90')}
       />
-    </button>
-  );
+    </button>);
 }
 
 /**
@@ -87,8 +86,7 @@ export default function PlatformEmployeeDrawer({
   onDelete,
   onUse,
 }: PlatformEmployeeDrawerProps) {
-  return (
-    <Sheet open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+  return (<Sheet open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <SheetContent
         side="right"
         showCloseButton={false}
@@ -104,12 +102,12 @@ export default function PlatformEmployeeDrawer({
               <span className="text-[12px] font-medium capitalize text-[#464c5e]">
                 {platformTitle}
               </span>
-              <NavChevron direction="prev" disabled={!hasPrev} onClick={onPrev} label="上一位员工" />
-              <NavChevron direction="next" disabled={!hasNext} onClick={onNext} label="下一位员工" />
+              <NavChevron direction="prev" disabled={!hasPrev} onClick={onPrev} label="Previous Employee" />
+              <NavChevron direction="next" disabled={!hasNext} onClick={onNext} label="Next Employee" />
             </div>
             <button
               type="button"
-              aria-label="关闭"
+              aria-label="Close"
               onClick={onClose}
               className="grid size-[14px] place-items-center text-[#757f9c] transition-colors hover:text-[#18181a]"
             >
@@ -152,7 +150,7 @@ export default function PlatformEmployeeDrawer({
                   className={cn('size-[4px] shrink-0 rounded-full shadow-[inset_1px_1px_2px_0.5px_rgba(0,0,0,0.05)]', online ? 'bg-[#22c55e]' : 'bg-[#9ca3af]')}
                   aria-hidden="true"
                 />
-                <span className="text-[10px] capitalize">{online ? '在线' : '下线'}</span>
+                <span className="text-[10px] capitalize">{online ? 'Online' : 'Unpublish'}</span>
               </span>
             </div>
           </div>
@@ -217,17 +215,13 @@ export default function PlatformEmployeeDrawer({
               onClick={onDelete}
               className="inline-flex h-[34px] w-[80px] items-center justify-center gap-[4px] rounded-[10px] border-[0.5px] border-[#e3e7f1] bg-white text-[12px] text-[#757f9c] transition-colors hover:border-[#d20b0b] hover:text-[#d20b0b] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <IconTrash className="size-[14px]" />
-              删除
-            </button>
+              <IconTrash className="size-[14px]" />删除</button>
           )}
           <button
             type="button"
             onClick={onUse}
             className="inline-flex h-[34px] w-[80px] items-center justify-center rounded-[10px] bg-[#18181a] text-[12px] text-white transition-colors hover:bg-[#2a2a2e]"
-          >
-            使用员工
-          </button>
+          >使用员工</button>
         </div>
       </SheetContent>
     </Sheet>

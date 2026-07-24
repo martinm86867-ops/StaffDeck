@@ -64,9 +64,9 @@ const SKILL_PAGE_SIZE = 10;
 const RANKING_PAGE_SIZE = 10;
 
 const STATUS_BADGE: Record<SkillRead['status'], { tone: BadgeTone; text: string }> = {
-  draft: { tone: 'blue', text: '草稿' },
-  published: { tone: 'green', text: '已启用' },
-  archived: { tone: 'gray', text: '已停用' },
+  draft: { tone: 'blue', text: 'Draft' },
+  published: { tone: 'green', text: 'Enabled' },
+  archived: { tone: 'gray', text: 'Disabled' },
 };
 
 type RankingMode = 'calls' | 'positive' | 'negative';
@@ -144,7 +144,7 @@ export default function SkillsPage({
       setAgents(agentRows);
       setIsOverallAgent(Boolean(agentRows.find((item) => item.id === agentId)?.is_overall ?? true));
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载失败');
+      notify.error(error instanceof Error ? error.message : 'Load Failed');
     } finally {
       setLoading(false);
     }
@@ -160,7 +160,7 @@ export default function SkillsPage({
     if (agents.length === 0) return;
     const resourceId = searchParams.get('resourceId') || undefined;
     if (isOverallAgent) {
-      notify.warning('请先选择一个数字员工，再从广场复制 SOP');
+      notify.warning('Select a Digital Employee, Then Copy an SOP from the Marketplace');
     } else {
       void openImport('plaza', resourceId);
     }
@@ -221,7 +221,7 @@ export default function SkillsPage({
   const columns: DataTableColumn<SkillRead>[] = [
     {
       key: 'name',
-      title: 'SOP 名称',
+      title: 'SOP Name',
       width: 170,
       className: 'text-[#18181a]',
       render: (row) => (
@@ -242,20 +242,20 @@ export default function SkillsPage({
     },
     {
       key: 'business_domain',
-      title: '业务域',
+      title: 'Business Domain',
       width: 120,
       render: (row) => <span className="block truncate">{row.business_domain || '-'}</span>,
     },
-    { key: 'version', title: '版本', width: 80, render: (row) => row.version },
+    { key: 'version', title: 'Version', width: 80, render: (row) => row.version },
     {
       key: 'branch',
-      title: '本地版本',
+      title: 'Local Version',
       width: 110,
       render: (row) => renderBranchBadge(row, isOverallAgent),
     },
     {
       key: 'creator',
-      title: '创建者',
+      title: 'Creator',
       width: 120,
       render: (row) => (
         <span className="block truncate text-[#858b9c]" title={resourceCreatorName(row)}>
@@ -265,19 +265,19 @@ export default function SkillsPage({
     },
     {
       key: 'status',
-      title: '状态',
+      title: 'Status',
       width: 100,
       render: (row) => {
         const preset = STATUS_BADGE[row.status] || { tone: 'gray' as BadgeTone, text: row.status };
         return <StatusBadge tone={preset.tone}>{preset.text}</StatusBadge>;
       },
     },
-    { key: 'call_count', title: '调用次数', width: 90, render: (row) => `${row.call_count || 0} 次` },
-    { key: 'positive_rate', title: '好评率', width: 90, render: (row) => percent(row.positive_rate) },
-    { key: 'negative_rate', title: '差评率', width: 90, render: (row) => percent(row.negative_rate) },
+    { key: 'call_count', title: 'Calls', width: 90, render: (row) => `${row.call_count || 0} 次` },
+    { key: 'positive_rate', title: 'Positive Rate', width: 90, render: (row) => percent(row.positive_rate) },
+    { key: 'negative_rate', title: 'Negative Rate', width: 90, render: (row) => percent(row.negative_rate) },
     {
       key: 'actions',
-      title: '操作',
+      title: 'Actions',
       width: 70,
       align: 'right',
       render: (row) => renderActions(row),
@@ -296,9 +296,7 @@ export default function SkillsPage({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
             <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void openVersions(row)}>
-              <IconHistory />
-              版本管理
-            </DropdownMenuItem>
+              <IconHistory />版本管理</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       );
@@ -313,40 +311,30 @@ export default function SkillsPage({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
           <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => openEdit(row)}>
-            <IconEdit />
-            {isOverallAgent ? '编辑' : '编辑本地版本'}
-          </DropdownMenuItem>
+            <IconEdit />{isOverallAgent ? '编辑' : 'Edit Local Version'}</DropdownMenuItem>
           <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void openVersions(row)}>
-            <IconHistory />
-            版本管理
-          </DropdownMenuItem>
+            <IconHistory />版本管理</DropdownMenuItem>
           {isOverallAgent && row.status !== 'draft' && (
             <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void markDraft(row)}>
-              <IconEdit />
-              转为草稿
-            </DropdownMenuItem>
+              <IconEdit />转为草稿</DropdownMenuItem>
           )}
           {row.status === 'published' ? (
             <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void archive(row)}>
               <Ban />
-              {isOverallAgent ? '停用' : '停用本地版本'}
+              {isOverallAgent ? 'Disable' : 'Disable Local Version'}
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void publish(row)}>
               <CircleCheck />
-              {isOverallAgent ? '启用' : '启用本地版本'}
+              {isOverallAgent ? 'Enable' : 'Enable Local Version'}
             </DropdownMenuItem>
           )}
           {!isOverallAgent && (
             <>
               <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void syncFromOverall(row)}>
-                <IconRefresh />
-                从广场同步
-              </DropdownMenuItem>
+                <IconRefresh />从广场同步</DropdownMenuItem>
               <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => setPromoteTarget(row)}>
-                <Upload />
-                发布到广场
-              </DropdownMenuItem>
+                <Upload />发布到广场</DropdownMenuItem>
             </>
           )}
           <DropdownMenuSeparator className="my-[2px] bg-[#eef0f4]" />
@@ -356,7 +344,7 @@ export default function SkillsPage({
             onSelect={() => setDeleteTarget(row)}
           >
             <IconTrash />
-            {isOverallAgent ? '删除' : '移除'}
+            {isOverallAgent ? 'Delete' : 'Remove'}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -381,10 +369,8 @@ export default function SkillsPage({
           {row.business_domain && <StatusBadge tone="gray">{row.business_domain}</StatusBadge>}
         </div>
         <div className="mt-[10px] flex items-center justify-between gap-[10px] text-[12px] text-[#858b9c]">
-          <span>调用 {row.call_count || 0} 次</span>
-          <span>
-            好评 {percent(row.positive_rate)} · 差评 {percent(row.negative_rate)}
-          </span>
+          <span>调用 {row.call_count || 0} times</span>
+          <span>好评 {percent(row.positive_rate)} · 差评 {percent(row.negative_rate)}</span>
         </div>
       </article>
     );
@@ -412,7 +398,7 @@ export default function SkillsPage({
         setImportSourceSkills([]);
       }
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载员工失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load employee');
     }
   }
 
@@ -426,22 +412,22 @@ export default function SkillsPage({
       setImportSourceSkills(publishedRows);
       return publishedRows;
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载来源 SOP 失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load source SOP');
       return [];
     }
   }
 
   async function submitImportSkills() {
     if (!agentId) {
-      notify.warning('请先选择一个数字员工');
+      notify.warning('Select a Digital Employee First');
       return;
     }
     if (!importSourceAgentId) {
-      notify.warning(importMode === 'plaza' ? '请选择开放广场' : '请选择复制来源员工');
+      notify.warning(importMode === 'plaza' ? 'Select the Marketplace' : 'Select the Source Employee to Copy');
       return;
     }
     if (importSelectedSkillIds.length === 0) {
-      notify.warning('请选择要复制的 SOP');
+      notify.warning('Select an SOP to copy');
       return;
     }
     setImportLoading(true);
@@ -461,7 +447,7 @@ export default function SkillsPage({
       setImportOpen(false);
       await load();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '复制失败');
+      notify.error(error instanceof Error ? error.message : 'Copy Failed');
     } finally {
       setImportLoading(false);
     }
@@ -479,30 +465,30 @@ export default function SkillsPage({
   async function publish(row: SkillRead) {
     try {
       await api.post(`/api/enterprise/skills/${row.skill_id}/publish?tenant_id=${TENANT_ID}${agentQuery()}`);
-      notify.success('已启用');
+      notify.success('Enabled');
       await load();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '启用失败');
+      notify.error(error instanceof Error ? error.message : 'Enable Failed');
     }
   }
 
   async function archive(row: SkillRead) {
     try {
       await api.post(`/api/enterprise/skills/${row.skill_id}/archive?tenant_id=${TENANT_ID}${agentQuery()}`);
-      notify.success('已停用');
+      notify.success('Disabled');
       await load();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '停用失败');
+      notify.error(error instanceof Error ? error.message : 'Disable Failed');
     }
   }
 
   async function markDraft(row: SkillRead) {
     try {
       await api.post(`/api/enterprise/skills/${row.skill_id}/draft?tenant_id=${TENANT_ID}${agentQuery()}`);
-      notify.success('已转为草稿');
+      notify.success('Converted to Draft');
       await load();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '转为草稿失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to Convert to Draft');
     }
   }
 
@@ -516,7 +502,7 @@ export default function SkillsPage({
       );
       setVersionRows(result);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载版本失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load version');
     }
   }
 
@@ -527,7 +513,7 @@ export default function SkillsPage({
       );
       setDetailVersion(result);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载版本详情失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load version details');
     }
   }
 
@@ -537,10 +523,10 @@ export default function SkillsPage({
       await api.post(
         `/api/enterprise/agents/${agentId}/skills/${encodeURIComponent(row.skill_id)}/sync-from-overall?tenant_id=${TENANT_ID}`,
       );
-      notify.success('已从广场同步');
+      notify.success('Synced from Marketplace');
       await load();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '同步失败');
+      notify.error(error instanceof Error ? error.message : 'Sync Failed');
     }
   }
 
@@ -551,11 +537,11 @@ export default function SkillsPage({
     setConfirmLoading(true);
     try {
       await api.delete(`/api/enterprise/skills/${row.skill_id}?tenant_id=${TENANT_ID}${agentQuery()}`);
-      notify.success(branchMode ? '已移除' : '已删除');
+      notify.success(branchMode ? 'Removed' : 'Deleted');
       setDeleteTarget(null);
       await load();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : branchMode ? '移除失败' : '删除失败');
+      notify.error(error instanceof Error ? error.message : branchMode ? 'Remove Failed' : 'Delete Failed');
     } finally {
       setConfirmLoading(false);
     }
@@ -574,7 +560,7 @@ export default function SkillsPage({
       await load();
       await openVersions(result);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '回滚失败');
+      notify.error(error instanceof Error ? error.message : 'Rollback Failed');
     } finally {
       setConfirmLoading(false);
     }
@@ -588,11 +574,11 @@ export default function SkillsPage({
       await api.post(
         `/api/enterprise/agents/${agentId}/skills/${encodeURIComponent(row.skill_id)}/promote-to-overall?tenant_id=${TENANT_ID}`,
       );
-      notify.success('已发布到广场');
+      notify.success('Publish to Marketplace');
       setPromoteTarget(null);
       await load();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '发布失败');
+      notify.error(error instanceof Error ? error.message : 'Publish Failed');
     } finally {
       setConfirmLoading(false);
     }
@@ -603,11 +589,10 @@ export default function SkillsPage({
   }
 
   const listEmptyText = isOverallAgent
-    ? canManageCurrentScope ? '暂无 SOP，点击「新增」创建一个吧' : '暂无 SOP'
-    : '当前员工暂无本地 SOP';
+    ? canManageCurrentScope ? 'No SOPs Yet. Click "Add" to Create One.' : 'No SOP'
+    : 'No local SOPs for the current employee.';
 
-  return (
-    <div className="min-h-full box-border px-[48px] pt-[32px] pb-[43px] max-[900px]:px-[16px]" aria-busy={loading}>
+  return (<div className="min-h-full box-border px-[48px] pt-[32px] pb-[43px] max-[900px]:px-[16px]" aria-busy={loading}>
       <AppHeader onLogout={onLogout} userName={currentUser?.username} title="SOP" />
 
       <div className="mt-[20px] mb-[16px] flex items-center justify-end gap-[12px]">
@@ -617,32 +602,22 @@ export default function SkillsPage({
           disabled={loading}
           className="h-[34px] gap-[4px] rounded-[10px] border-[0.5px] border-[#e3e7f1] bg-white px-[20px] text-[12px] font-normal text-[#757f9c] hover:border-[#cbd3e6] hover:bg-white hover:text-[#18181a]"
         >
-          <IconRefresh className={cn('size-[14px]', loading && 'animate-spin')} />
-          刷新
-        </UIButton>
+          <IconRefresh className={cn('size-[14px]', loading && 'animate-spin')} />刷新</UIButton>
         {canManageCurrentScope && (
           <DropdownMenu>
             <DropdownMenuTrigger data-guide-target="sop-create" className="flex h-[34px] items-center gap-[4px] rounded-[10px] bg-[#18181a] px-[20px] text-[12px] font-normal text-white outline-none transition-colors hover:bg-[#303030]">
-              <IconAdd className="size-[14px]" />
-              新增
-              <IconChevronDown className="size-[12px]" />
+              <IconAdd className="size-[14px]" />新增<IconChevronDown className="size-[12px]" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
               <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => openCreate()}>
-                <IconAdd />
-                新建空白 SOP
-              </DropdownMenuItem>
+                <IconAdd />新建空白 SOP</DropdownMenuItem>
               {!isOverallAgent && (
                 <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void openImport('plaza')}>
-                  <Copy />
-                  从广场复制
-                </DropdownMenuItem>
+                  <Copy />从广场复制</DropdownMenuItem>
               )}
               {!isOverallAgent && (
                 <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void openImport('employee')}>
-                  <Users />
-                  从数字员工复制
-                </DropdownMenuItem>
+                  <Users />从数字员工复制</DropdownMenuItem>
               )}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -653,7 +628,7 @@ export default function SkillsPage({
         <div className="flex flex-col gap-[18px]">
           <div className="flex items-center gap-[6px] px-[12px] text-[#757f9c]">
             <IconClipboard className="size-[14px] shrink-0" />
-            <span className="text-[14px] font-normal leading-none">{isOverallAgent ? 'SOP 广场列表' : '本地 SOP'}</span>
+            <span className="text-[14px] font-normal leading-none">{isOverallAgent ? 'SOP 广场列表' : 'Local SOP'}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-[16px]">
@@ -665,14 +640,14 @@ export default function SkillsPage({
                 data-lpignore="true"
                 data-bwignore="true"
                 value={searchText}
-                placeholder="搜索 SOP 名称、ID、业务域"
+                placeholder="Search SOP Name, ID, business domain"
                 onChange={(event) => setSearchText(event.target.value)}
                 className="h-full min-w-0 flex-1 bg-transparent text-[12px] text-[#17191f] outline-none placeholder:text-[#c0c6d4]"
               />
               {searchText && (
                 <button
                   type="button"
-                  aria-label="清除搜索"
+                  aria-label="Clear Search"
                   onClick={() => setSearchText('')}
                   className="grid size-[16px] shrink-0 place-items-center text-[#c0c6d4] hover:text-[#858b9c]"
                 >
@@ -681,7 +656,7 @@ export default function SkillsPage({
               )}
             </label>
             <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as SkillStatusFilter)}>
-              <SelectTrigger className={cn(SELECT_TRIGGER_CLASS, 'w-[130px]')} aria-label="状态筛选">
+              <SelectTrigger className={cn(SELECT_TRIGGER_CLASS, 'w-[130px]')} aria-label="Status Filter">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -716,7 +691,7 @@ export default function SkillsPage({
 
           <div className="hidden md:block">
             <DataTable
-              aria-label="SOP 列表"
+              aria-label="SOP List"
               columns={columns}
               data={pagination.pagedItems}
               rowKey={(row) => row.id}
@@ -727,7 +702,7 @@ export default function SkillsPage({
 
           {filteredRows.length > 0 && (
             <Paginator
-              aria-label="SOP 分页"
+              aria-label="SOP Pagination"
               className="mt-0 mb-[6px]"
               page={pagination.page}
               pageCount={pagination.pageCount}
@@ -738,13 +713,13 @@ export default function SkillsPage({
 
         <div className="grid grid-cols-1 gap-[16px] lg:grid-cols-3">
           <RankingCard
-            title="调用排行"
+            title="Call Ranking"
             rows={rankingRows.calls.slice(0, 5)}
             value={(row) => `${row.total_call_count || 0} 次`}
             onMore={() => setRankingModal({ mode: 'calls', scope: 'total' })}
           />
           <RankingCard
-            title="好评 SOP"
+            title="Positive SOP"
             rows={positiveRankingRows.slice(0, 5)}
             value={(row) => percent(positiveScope === 'current' ? row.positive_rate : row.total_positive_rate)}
             version={(row) => rankingVersionText(row, positiveScope)}
@@ -753,7 +728,7 @@ export default function SkillsPage({
             onMore={() => setRankingModal({ mode: 'positive', scope: positiveScope })}
           />
           <RankingCard
-            title="待改进 SOP"
+            title="Needs Improvement SOP"
             rows={negativeRankingRows.slice(0, 5)}
             value={(row) => percent(negativeScope === 'current' ? row.negative_rate : row.total_negative_rate)}
             version={(row) => rankingVersionText(row, negativeScope)}
@@ -768,14 +743,14 @@ export default function SkillsPage({
         open={importOpen}
         loading={importLoading}
         icon={<IconSkill className="size-[14px] shrink-0" />}
-        title={importMode === 'plaza' ? '从广场复制 SOP' : '从数字员工复制 SOP'}
-        sourcePlaceholder={importMode === 'plaza' ? '选择开放广场' : '选择复制来源'}
+        title={importMode === 'plaza' ? 'Copy SOP from Marketplace' : 'Copy SOP from a digital employee'}
+        sourcePlaceholder={importMode === 'plaza' ? 'Select Marketplace' : 'Select Copy Source'}
         sources={importMode === 'plaza'
-          ? openGalleryImportSourceOptions(agents, '开放广场')
+          ? openGalleryImportSourceOptions(agents, 'Marketplace')
           : visibleEmployeeAgents(agents, currentUser, { activeOnly: true, excludeAgentId: agentId })
             .map((item) => ({ value: item.id, label: item.name }))}
         sourceId={importSourceAgentId}
-        itemsLabel="选择 SOP"
+        itemsLabel="Select SOP"
         items={importSourceSkills.map((item) => ({
           id: item.id,
           label: (
@@ -786,11 +761,11 @@ export default function SkillsPage({
           ),
         }))}
         selectedIds={importSelectedSkillIds}
-        emptyText="没有可复制的 SOP"
+        emptyText="No SOPs are available to copy."
         note={
           importMode === 'plaza'
-            ? '从开放广场复制可用 SOP；不可复制内容不会出现在列表。'
-            : '从数字员工复制可用 SOP；不可见内容不会出现在列表。'
+            ? 'Copy an available SOP from the Marketplace. Items that cannot be copied are hidden.'
+            : 'Copy an available SOP from another employee. Invisible items are hidden.'
         }
         onSourceChange={(value) => {
           setImportSourceAgentId(value);
@@ -832,15 +807,15 @@ export default function SkillsPage({
         loading={confirmLoading}
         title={
           deleteTarget
-            ? `${isOverallAgent ? '删除' : '移除'} SOP「${deleteTarget.name}」？`
+            ? `${isOverallAgent ? 'Delete' : 'Remove'} SOP「${deleteTarget.name}」？`
             : ''
         }
         description={
           isOverallAgent
-            ? '删除后不会移除历史对话记录，但组织 SOP 列表中将不再显示该流程。'
-            : '这只会在当前数字员工中隐藏该 SOP；开放广场和其他数字员工仍然保留。'
+            ? 'Deletion keeps conversation history, but removes this flow from the organization SOP list.'
+            : 'This only hides the SOP for the current employee. The Marketplace and other employees keep it.'
         }
-        confirmText={isOverallAgent ? '删除' : '移除'}
+        confirmText={isOverallAgent ? 'Delete' : 'Remove'}
         onConfirm={() => void confirmDelete()}
       />
 
@@ -855,7 +830,7 @@ export default function SkillsPage({
             ? `当前 SOP 将切换为「${rollbackTarget.name}」的 ${rollbackTarget.version} 版本内容，历史对话和反馈数据不会被删除。`
             : ''
         }
-        confirmText="回滚"
+        confirmText="Roll Back"
         onConfirm={() => void confirmRollback()}
       />
 
@@ -865,8 +840,8 @@ export default function SkillsPage({
         loading={confirmLoading}
         destructive={false}
         title={promoteTarget ? `将「${promoteTarget.name}」发布到广场？` : ''}
-        description="这会把当前数字员工的本地版本发布为广场可复用的 SOP 新版本。"
-        confirmText="发布"
+        description="This publishes the current employee’s local version as a reusable new SOP version in the Marketplace."
+        confirmText="Publish"
         onConfirm={() => void confirmPromote()}
       />
     </div>
@@ -899,7 +874,7 @@ function ScopeToggle({ value, onChange }: { value: RankingScope; onChange: (scop
               : 'text-[#858b9c] hover:text-[#18181a]',
           )}
         >
-          {scope === 'current' ? '当前' : '总榜'}
+          {scope === 'current' ? 'Current' : 'Overall Ranking'}
         </button>
       ))}
     </div>
@@ -933,9 +908,7 @@ function RankingCard({
             type="button"
             onClick={onMore}
             className="text-[12px] text-[#1a71ff] transition-colors hover:text-[#4a8dff]"
-          >
-            查看更多
-          </button>
+          >查看更Many</button>
         </div>
       </header>
       {rows.length === 0 ? (
@@ -985,10 +958,10 @@ function RankingDialog({
   const mode = modal?.mode || 'calls';
   const scope = modal?.scope || 'total';
   const columns: DataTableColumn<RankedSkill>[] = [
-    { key: 'rank', title: '排名', width: 60, render: (row) => row.rank },
+    { key: 'rank', title: 'Rank', width: 60, render: (row) => row.rank },
     {
       key: 'name',
-      title: 'SOP 名称',
+      title: 'SOP Name',
       width: 180,
       className: 'text-[#18181a]',
       render: (row) => (
@@ -1007,18 +980,18 @@ function RankingDialog({
         </span>
       ),
     },
-    { key: 'version', title: scope === 'current' ? '版本' : '版本范围', width: 110, render: (row) => rankingVersionText(row, scope) },
+    { key: 'version', title: scope === 'current' ? 'Version' : 'Version Scope', width: 110, render: (row) => rankingVersionText(row, scope) },
     {
       key: 'domain',
-      title: '业务域',
+      title: 'Business Domain',
       width: 120,
       render: (row) => <span className="block truncate">{row.business_domain || '-'}</span>,
     },
     { key: 'metric', title: rankingMetricTitle(mode, scope), width: 120, render: (row) => rankingMetricValue(row, mode, scope) },
-    { key: 'calls', title: '调用次数', render: (row) => `${rankingCalls(row, scope)} 次` },
-    { key: 'pos', title: '好评率', render: (row) => percent(rankingPositiveRate(row, scope)) },
-    { key: 'neg', title: '差评率', render: (row) => percent(rankingNegativeRate(row, scope)) },
-    { key: 'fb', title: '反馈数', render: (row) => rankingFeedbackText(row, scope) },
+    { key: 'calls', title: 'Calls', render: (row) => `${rankingCalls(row, scope)} 次` },
+    { key: 'pos', title: 'Positive Rate', render: (row) => percent(rankingPositiveRate(row, scope)) },
+    { key: 'neg', title: 'Negative Rate', render: (row) => percent(rankingNegativeRate(row, scope)) },
+    { key: 'fb', title: 'Feedback Count', render: (row) => rankingFeedbackText(row, scope) },
   ];
   return (
     <Dialog open={Boolean(modal)} onOpenChange={(next) => !next && onClose()}>
@@ -1036,16 +1009,16 @@ function RankingDialog({
         <div className="flex min-h-0 flex-1 flex-col gap-[16px] overflow-y-auto px-[12px]">
           <div className="overflow-x-auto">
             <DataTable
-              aria-label="SOP 排行"
+              aria-label="SOP Ranking"
               className="min-w-[900px]"
               columns={columns}
               data={rows}
               rowKey={(row) => row.skill_id}
-              emptyText="暂无数据"
+              emptyText="No data"
             />
           </div>
           {total > 0 && (
-            <Paginator aria-label="排行分页" page={page} pageCount={pageCount} onChange={onPageChange} />
+            <Paginator aria-label="Ranking Pagination" page={page} pageCount={pageCount} onChange={onPageChange} />
           )}
         </div>
       </DialogContent>
@@ -1071,10 +1044,10 @@ function VersionsDialog({
   onClose: () => void;
 }) {
   const columns: DataTableColumn<SkillVersionRead>[] = [
-    { key: 'version', title: '版本', width: 100, className: 'text-[#18181a]', render: (row) => row.version },
+    { key: 'version', title: 'Version', width: 100, className: 'text-[#18181a]', render: (row) => row.version },
     {
       key: 'name',
-      title: 'SOP 名称',
+      title: 'SOP Name',
       render: (row) => (
         <span className="block truncate" title={row.name}>
           {row.name}
@@ -1083,17 +1056,17 @@ function VersionsDialog({
     },
     {
       key: 'domain',
-      title: '业务域',
+      title: 'Business Domain',
       width: 130,
       render: (row) => <span className="block truncate">{row.business_domain || '-'}</span>,
     },
-    { key: 'calls', title: '调用次数', width: 100, render: (row) => `${row.call_count || 0} 次` },
-    { key: 'pos', title: '好评率', width: 90, render: (row) => percent(row.positive_rate) },
-    { key: 'neg', title: '差评率', width: 90, render: (row) => percent(row.negative_rate) },
-    { key: 'updated', title: '更新时间', width: 120, render: (row) => row.updated_at.slice(0, 10) },
+    { key: 'calls', title: 'Calls', width: 100, render: (row) => `${row.call_count || 0} 次` },
+    { key: 'pos', title: 'Positive Rate', width: 90, render: (row) => percent(row.positive_rate) },
+    { key: 'neg', title: 'Negative Rate', width: 90, render: (row) => percent(row.negative_rate) },
+    { key: 'updated', title: 'Update Time', width: 120, render: (row) => row.updated_at.slice(0, 10) },
     {
       key: 'actions',
-      title: '操作',
+      title: 'Actions',
       width: 70,
       align: 'right',
       render: (row) => {
@@ -1108,17 +1081,13 @@ function VersionsDialog({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
               <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => onDetail(row)}>
-                <Eye />
-                查看详情
-              </DropdownMenuItem>
+                <Eye />查看详情</DropdownMenuItem>
               <DropdownMenuItem
                 className={MENU_ITEM_CLASS}
                 disabled={isCurrent}
                 onSelect={() => onRollback(row)}
               >
-                <RotateCcw />
-                {isCurrent ? '当前版本' : '回滚到此版本'}
-              </DropdownMenuItem>
+                <RotateCcw />{isCurrent ? '当前版本' : 'Roll Back to this Version'}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         );
@@ -1133,21 +1102,19 @@ function VersionsDialog({
       >
         <div className="flex items-center gap-[6px] px-[12px] text-[#757f9c]">
           <IconHistory className="size-[14px] shrink-0" />
-          <DialogTitle className="min-w-0 truncate text-[14px] font-normal leading-none text-[#757f9c]">
-            版本管理{skill ? `：${skill.name}` : ''}
-          </DialogTitle>
+          <DialogTitle className="min-w-0 truncate text-[14px] font-normal leading-none text-[#757f9c]">版本管理{skill ? `：${skill.name}` : ''}</DialogTitle>
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-[12px]">
           <div className="overflow-x-auto">
             <DataTable
-              aria-label="SOP 版本"
+              aria-label="SOP Version"
               className="min-w-[820px]"
               columns={columns}
               data={rows}
               rowKey={(row) => row.id}
               loading={loading}
-              emptyText="暂无版本记录"
+              emptyText="No version history"
             />
           </div>
         </div>
@@ -1171,22 +1138,20 @@ function VersionDetailDialog({
       >
         <div className="flex items-center gap-[6px] px-[12px] text-[#757f9c]">
           <IconSkill className="size-[14px] shrink-0" />
-          <DialogTitle className="min-w-0 truncate text-[14px] font-normal leading-none text-[#757f9c]">
-            {detail ? `版本详情：${detail.name} / ${detail.version}` : '版本详情'}
-          </DialogTitle>
+          <DialogTitle className="min-w-0 truncate text-[14px] font-normal leading-none text-[#757f9c]">{detail ? `版本详情：${detail.name} / ${detail.version}` : '版本详情'}</DialogTitle>
         </div>
 
         {detail && (
           <div className="flex min-h-0 flex-1 flex-col gap-[16px] overflow-y-auto px-[12px]">
             <div className="grid grid-cols-2 gap-[10px] max-[520px]:grid-cols-1">
               {/* <DetailField label="SOP ID">{detail.skill_id}</DetailField> */}
-              <DetailField label="版本">{detail.version}</DetailField>
-              <DetailField label="业务域">{detail.business_domain || '-'}</DetailField>
-              <DetailField label="状态">{statusText(detail.status)}</DetailField>
-              <DetailField label="调用次数">{detail.call_count || 0} 次</DetailField>
-              <DetailField label="好评率">{percent(detail.positive_rate)}</DetailField>
-              <DetailField label="差评率">{percent(detail.negative_rate)}</DetailField>
-              <DetailField label="更新时间">{detail.updated_at.slice(0, 10)}</DetailField>
+              <DetailField label="Version">{detail.version}</DetailField>
+              <DetailField label="Business Domain">{detail.business_domain || '-'}</DetailField>
+              <DetailField label="Status">{statusText(detail.status)}</DetailField>
+              <DetailField label="Calls">{detail.call_count || 0} times</DetailField>
+              <DetailField label="Positive Rate">{percent(detail.positive_rate)}</DetailField>
+              <DetailField label="Negative Rate">{percent(detail.negative_rate)}</DetailField>
+              <DetailField label="Update Time">{detail.updated_at.slice(0, 10)}</DetailField>
             </div>
             <pre className="overflow-x-auto rounded-[12px] bg-[#f6f6f6] p-[14px] text-[12px] leading-[1.7] text-[#464c5e] wrap-anywhere whitespace-pre-wrap">
               {skillSourceText(detail)}
@@ -1222,9 +1187,9 @@ function percent(value: number | undefined): string {
 }
 
 function rankingTitle(mode: RankingMode, scope: RankingScope): string {
-  if (mode === 'calls') return '完整排行：全历史调用';
-  if (mode === 'positive') return scope === 'current' ? '完整排行：当前版本好评率' : '完整排行：历史总榜好评率';
-  return scope === 'current' ? '完整排行：当前版本差评率' : '完整排行：历史总榜差评率';
+  if (mode === 'calls') return 'Full Ranking: All-time Calls';
+  if (mode === 'positive') return scope === 'current' ? 'Full Ranking: Current Version Positive Rate' : 'Full ranking: all-time positive rating';
+  return scope === 'current' ? 'Full Ranking: Current Version Negative Rate' : 'Full ranking: all-time negative rating';
 }
 
 function rankingRowsFor(
@@ -1244,13 +1209,13 @@ function rankingRowsFor(
 }
 
 function rankingVersionText(row: SkillRead, scope: RankingScope): string {
-  return scope === 'current' ? `v${row.version}` : '全版本';
+  return scope === 'current' ? `v${row.version}` : 'All Versions';
 }
 
 function rankingMetricTitle(mode: RankingMode, scope: RankingScope): string {
-  if (mode === 'calls') return '全历史调用';
-  if (mode === 'positive') return scope === 'current' ? '当前好评率' : '总好评率';
-  return scope === 'current' ? '当前差评率' : '总差评率';
+  if (mode === 'calls') return 'All-time Calls';
+  if (mode === 'positive') return scope === 'current' ? 'Current Positive Rate' : 'Overall Positive Rate';
+  return scope === 'current' ? 'Current Negative Rate' : 'Overall Negative Rate';
 }
 
 function rankingMetricValue(row: SkillRead, mode: RankingMode, scope: RankingScope): string {
@@ -1297,8 +1262,8 @@ function skillSourceText(row: SkillVersionRead): string {
     `- required_info: ${formatList(skill.required_info)}`,
     `- response_rules: ${formatList(skill.response_rules)}`,
     '',
-    '## 详细节点',
-    ...nodes.flatMap((step, index) => [
+    '## Detailed Nodes',
+    ...nodes.flatMap((step, index) =>[
       '',
       `### 节点 ${index + 1}: ${String(step.name || step.node_id || '-')}`,
       `- node_id: ${String(step.node_id || '-')}`,

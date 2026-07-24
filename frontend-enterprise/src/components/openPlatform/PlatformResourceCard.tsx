@@ -26,7 +26,7 @@ export type PlatformResourceCardProps = {
   icon?: ReactNode;
   /** Module accent color for the meta line and tag pills. Defaults to green (知识库). */
   accent?: PlatformResourceAccent;
-  onClick?: () => void;
+  onClick?: () =>void;
   className?: string;
 };
 
@@ -46,8 +46,7 @@ export default function PlatformResourceCard({
   className,
 }: PlatformResourceCardProps) {
   const accentStyles = ACCENT_STYLES[accent];
-  return (
-    <button
+  return (<button
       type="button"
       onClick={onClick}
       className={cn(

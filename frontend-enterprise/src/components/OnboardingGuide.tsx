@@ -39,7 +39,7 @@ const STEPS: GuideStep[] = [
   {
     image: galleryImage,
     eyebrow: "欢迎使用 StaffDeck",
-    titleLines: ["数字员工", "全流程构建与管理平台"],
+    titleLines: ["Digital Employee", "全流程构建与管理平台"],
     description:
       "像招聘、培养、管理真人员工一样，构建你的数字员工团队。把重复的事情交给数字员工，让自己专注更重要的工作。",
     cards: [
@@ -49,12 +49,12 @@ const STEPS: GuideStep[] = [
         description: "每位数字员工都有档案、岗位与成长记录。",
       },
       {
-        icon: <Workflow className={CARD_ICON_CLASS} />,
+        icon:<Workflow className={CARD_ICON_CLASS} />,
         title: "按流程执行任务",
         description: "每位数字员工都有档案、岗位与成长记录。",
       },
       {
-        icon: <Brain className={CARD_ICON_CLASS} />,
+        icon:<Brain className={CARD_ICON_CLASS} />,
         title: "理解业务而非检索",
         description: "每位数字员工都有档案、岗位与成长记录。",
       },
@@ -67,17 +67,17 @@ const STEPS: GuideStep[] = [
     description: "先给它配大脑，再给它配能力，最后上岗对话。",
     cards: [
       {
-        icon: <span className={CARD_BADGE_CLASS}>01</span>,
-        title: "模型",
+        icon:<span className={CARD_BADGE_CLASS}>01</span>,
+        title: "Model",
         description: "数字员工的大脑，接入 OpenAI 兼容模型即可。",
       },
       {
-        icon: <span className={CARD_BADGE_CLASS}>02</span>,
-        title: "能力",
+        icon:<span className={CARD_BADGE_CLASS}>02</span>,
+        title: "Capabilities",
         description: "知识库、技能、SOP、工具，决定它懂什么、会做什么。",
       },
       {
-        icon: <span className={CARD_BADGE_CLASS}>03</span>,
+        icon:<span className={CARD_BADGE_CLASS}>03</span>,
         title: "上岗",
         description: "创建数字员工并绑定能力，去对话端与它协作。",
       },
@@ -157,7 +157,7 @@ export default function OnboardingGuide() {
             <button
               type="button"
               onClick={finish}
-              aria-label="关闭引导"
+              aria-label="Close Guide"
               className="flex size-[20px] items-center justify-center text-[#757f9c] transition-colors hover:text-[#18181a]"
             >
               <XIcon className="size-[14px]" />
@@ -212,7 +212,7 @@ export default function OnboardingGuide() {
                 type="button"
                 onClick={goPrev}
                 disabled={isFirst}
-                aria-label="上一步"
+                aria-label="Previous"
                 className="flex size-[14px] items-center justify-center transition-colors enabled:hover:text-[#18181a] disabled:cursor-default disabled:opacity-40"
               >
                 <ChevronLeft className="size-[14px]" />
@@ -224,7 +224,7 @@ export default function OnboardingGuide() {
                 type="button"
                 onClick={goNext}
                 disabled={isLast}
-                aria-label="下一步"
+                aria-label="Next"
                 className="flex size-[14px] items-center justify-center transition-colors enabled:hover:text-[#18181a] disabled:cursor-default disabled:opacity-40"
               >
                 <ChevronRight className="size-[14px]" />
@@ -236,15 +236,13 @@ export default function OnboardingGuide() {
                 type="button"
                 onClick={finish}
                 className="flex w-[80px] items-center justify-center rounded-[10px] border-[0.5px] border-[#e3e7f1] bg-white px-[20px] py-[8px] text-[14px] text-[#757f9c] transition-colors hover:bg-[#f6f6f6] hover:text-[#18181a]"
-              >
-                跳过
-              </button>
+              >跳过</button>
               <button
                 type="button"
                 onClick={goNext}
                 className="flex w-[134px] items-center justify-center rounded-[10px] bg-[#18181a] px-[32px] py-[8px] text-[14px] text-white transition-colors hover:bg-[#303030]"
               >
-                {isLast ? "开始使用" : "下一步"}
+                {isLast ? "Get Started" : "Next"}
               </button>
             </div>
           </div>

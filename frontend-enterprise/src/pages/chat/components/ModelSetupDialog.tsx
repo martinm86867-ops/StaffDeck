@@ -45,7 +45,7 @@ type TestResult = {
 } | null;
 
 const INITIAL_FORM: ModelSetupForm = {
-  name: '默认模型',
+  name: 'Default Model',
   apiProtocol: 'openai_chat_completions',
   baseUrl: '',
   model: '',
@@ -88,13 +88,13 @@ export default function ModelSetupDialog({
     const name = form.name.trim();
     const model = form.model.trim();
     if (!name || !model) {
-      notify.error(t('请填写配置名称和 Model'));
+      notify.error(t('Enter a configuration name and Model'));
       return;
     }
     const temperature = Number(form.temperature);
     const maxOutputTokens = Number(form.maxOutputTokens);
     if (!Number.isFinite(temperature) || !Number.isFinite(maxOutputTokens)) {
-      notify.error(t('Temperature 与 Max Tokens 必须是数字'));
+      notify.error(t('Temperature and Max Tokens must be numeric'));
       return;
     }
 
@@ -128,7 +128,7 @@ export default function ModelSetupDialog({
         `/api/enterprise/model-configs/${saved.id}/test?tenant_id=${encodeURIComponent(tenantId)}&activate_if_initial=true`,
       );
       if (!result.success) {
-        setTestResult({ success: false, message: result.message ? t(result.message) : t('模型连接失败，请检查配置后重试。') });
+        setTestResult({ success: false, message: result.message ? t(result.message) : t('Model connection failed. Check the configuration and try again.') });
         return;
       }
 
@@ -138,15 +138,15 @@ export default function ModelSetupDialog({
           `/api/enterprise/model-configs?tenant_id=${encodeURIComponent(tenantId)}`,
         )).find((item) => item.enabled && item.is_default);
       if (!activated) {
-        setTestResult({ success: false, message: t('模型测试通过，但首次激活未完成，请刷新后重试。') });
+        setTestResult({ success: false, message: t('The model test passed, but initial activation did not complete. Refresh and try again.') });
         return;
       }
-      setTestResult({ success: true, message: result.output || (result.message ? t(result.message) : t('模型连接成功。')) });
+      setTestResult({ success: true, message: result.output || (result.message ? t(result.message) : t('Model connection succeeded.')) });
       onConfigured(activated);
     } catch (error) {
       setTestResult({
         success: false,
-        message: error instanceof Error ? error.message : t('模型保存或连接测试失败，请检查配置后重试。'),
+        message: error instanceof Error ? error.message : t('Model saving or connection test failed. Check the configuration and try again.'),
       });
     } finally {
       setTesting(false);
@@ -161,17 +161,15 @@ export default function ModelSetupDialog({
             <Settings2 className="size-[20px]" />
           </div>
           <DialogTitle>需要先配置模型</DialogTitle>
-          <DialogDescription>
-            当前没有可用模型。完成配置并通过连通性测试后，才能发送对话和执行任务。
-          </DialogDescription>
+          <DialogDescription>当前没有可用模型。完成配置并通过连通性测试后，才能发送对话和执行任务。</DialogDescription>
         </DialogHeader>
 
         {canConfigure ? (
           <div className="grid gap-[14px] py-[4px] sm:grid-cols-2">
-            <LabeledField label="配置名称">
+            <LabeledField label="Configuration Name">
               <Input value={form.name} onChange={(event) => updateForm('name', event.target.value)} />
             </LabeledField>
-            <LabeledField label="API 协议">
+            <LabeledField label="API Protocol">
               <Select
                 value={form.apiProtocol}
                 onValueChange={(value) => updateForm('apiProtocol', value as ModelSetupForm['apiProtocol'])}
@@ -202,7 +200,7 @@ export default function ModelSetupDialog({
             <LabeledField label="Model">
               <Input
                 value={form.model}
-                placeholder="例如 gpt-4o"
+                placeholder="For example, gpt-4o"
                 onChange={(event) => updateForm('model', event.target.value)}
               />
             </LabeledField>
@@ -210,7 +208,7 @@ export default function ModelSetupDialog({
               <Input
                 type="password"
                 value={form.apiKey}
-                placeholder={savedModelId ? '不修改请留空' : 'sk-...'}
+                placeholder={savedModelId ? 'Leave blank to keep unchanged' : 'sk-...'}
                 onChange={(event) => updateForm('apiKey', event.target.value)}
               />
             </LabeledField>
@@ -263,18 +261,14 @@ export default function ModelSetupDialog({
               variant="outline"
               onClick={() => window.open('/enterprise/models', '_blank', 'noopener,noreferrer')}
             >
-              <ExternalLink className="size-[15px]" />
-              打开模型管理
-            </Button>
+              <ExternalLink className="size-[15px]" />打开模型管理</Button>
           )}
           <div className="flex justify-end gap-[8px]">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {testResult?.success ? '返回对话' : '稍后配置'}
-            </Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{testResult?.success ? '返回对话' : 'Configure Later'}</Button>
             {canConfigure && !testResult?.success && (
               <Button type="button" disabled={testing} onClick={() => void saveAndTest()}>
                 <FlaskConical className="size-[15px]" />
-                {testing ? '正在测试' : savedModelId ? '保存并重新测试' : '保存并测试'}
+                {testing ? 'Testing' : savedModelId ? 'Save and Test Again' : 'Save and Test'}
               </Button>
             )}
           </div>

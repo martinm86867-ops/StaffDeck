@@ -73,7 +73,7 @@ export default function EmployeeAvatarEditor({
       setUploadedImage(dataUrl);
       setMode('upload');
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '头像读取失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to Load Avatar');
     } finally {
       if (inputRef.current) inputRef.current.value = '';
     }
@@ -98,12 +98,12 @@ export default function EmployeeAvatarEditor({
         tenant_id: TENANT_ID,
         metadata,
       });
-      notify.success('员工头像已更新');
+      notify.success('Employee Avatar Updated');
       onSaved?.(saved);
       onClose();
       window.dispatchEvent(new Event('ultrarag-enterprise-agent-scope-refresh'));
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存头像失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to save avatar');
     } finally {
       setSaving(false);
     }
@@ -116,19 +116,15 @@ export default function EmployeeAvatarEditor({
         className="flex max-h-[calc(100dvh-4rem)] w-[calc(100%-2rem)] flex-col gap-4 overflow-hidden rounded-[14px] px-5 py-4 sm:max-w-[680px]"
       >
         <DialogHeader className="px-3">
-          <DialogTitle className="text-sm font-normal leading-none text-[#757f9c]">
-            {agent ? `设置头像：${employeeDisplayName(agent)}` : '设置头像'}
-          </DialogTitle>
+          <DialogTitle className="text-sm font-normal leading-none text-[#757f9c]">{agent ? `设置头像：${employeeDisplayName(agent)}` : 'Set Avatar'}</DialogTitle>
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-[18px] overflow-y-auto px-3">
           <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-[18px] rounded-2xl border border-border bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent-soft)_34%,transparent),transparent_58%),var(--surface-subtle)] p-[18px]">
             <EmployeeAvatar profile={profile} width={104} height={122} />
             <div>
-              <strong className="block text-sm text-foreground">{mode === 'upload' ? '自定义头像' : selected.label}</strong>
-              <p className="mt-1 text-xs text-muted-foreground">
-                头像会显示在我的数字员工、数字员工档案页和对话端的员工选择中。
-              </p>
+              <strong className="block text-sm text-foreground">{mode === 'upload' ? 'Custom Avatar' : selected.label}</strong>
+              <p className="mt-1 text-xs text-muted-foreground">头像会显示在我的数字员工、数字员工档案页和对话端的员工选择中。</p>
             </div>
           </div>
 
@@ -197,16 +193,12 @@ export default function EmployeeAvatarEditor({
             disabled={saving}
             onClick={onClose}
             className="h-8 w-[92px] rounded-[10px] border-[#e3e7f1] bg-white px-3 text-sm font-normal text-[#464c5e] hover:border-[#e3e7f1] hover:bg-[#f6f6f6] hover:text-[#18181a]"
-          >
-            取消
-          </Button>
+          >取消</Button>
           <Button
             disabled={saving}
             onClick={() => void save()}
             className="h-8 w-[92px] rounded-[10px] bg-[#18181a] px-3 text-sm font-normal text-white hover:bg-[#303030]"
-          >
-            保存头像
-          </Button>
+          >保存头像</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -225,7 +217,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
 function loadImage(dataUrl: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onerror = () => reject(new Error('无法解析头像图片'));
+    image.onerror = () => reject(new Error('Unable to Parse avatar image'));
     image.onload = () => resolve(image);
     image.src = dataUrl;
   });
@@ -233,10 +225,10 @@ function loadImage(dataUrl: string): Promise<HTMLImageElement> {
 
 async function fileToAvatarDataUrl(file: File): Promise<string> {
   if (!file.type.startsWith('image/')) {
-    throw new Error('请选择图片文件');
+    throw new Error('Select image file');
   }
   if (file.size > MAX_INPUT_IMAGE_BYTES) {
-    throw new Error('头像图片不能超过 5MB');
+    throw new Error('Avatar images cannot exceed 5 MB');
   }
 
   const image = await loadImage(await readFileAsDataUrl(file));
@@ -244,7 +236,7 @@ async function fileToAvatarDataUrl(file: File): Promise<string> {
   canvas.width = AVATAR_CANVAS_SIZE;
   canvas.height = AVATAR_CANVAS_SIZE;
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('当前浏览器无法处理头像图片');
+  if (!context) throw new Error('This browser cannot process avatar images.');
 
   const side = Math.min(image.width, image.height);
   const sx = Math.max(0, (image.width - side) / 2);

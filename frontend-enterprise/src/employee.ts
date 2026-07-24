@@ -56,12 +56,12 @@ type EmployeeAgentLike = {
 };
 
 export const EMPLOYEE_AVATAR_PRESETS: EmployeeAvatarPreset[] = [
-  { key: 'service-orbit', label: '研发员工', text: '研', tone: 'teal' },
-  { key: 'after-sales-seal', label: '行政员工', text: '行', tone: 'copper' },
-  { key: 'knowledge-node', label: '知识运营员工', text: '知', tone: 'olive' },
-  { key: 'commerce-compass', label: '财务员工', text: '财', tone: 'blue' },
-  { key: 'ops-grid', label: '人事员工', text: '人', tone: 'ink' },
-  { key: 'quality-star', label: '法务员工', text: '法', tone: 'gold' },
+  { key: 'service-orbit', label: 'R&D Employee', text: 'R', tone: 'teal' },
+  { key: 'after-sales-seal', label: 'Administrative Employee', text: 'Row', tone: 'copper' },
+  { key: 'knowledge-node', label: 'Knowledge Operations Employee', text: 'K', tone: 'olive' },
+  { key: 'commerce-compass', label: 'Finance Employee', text: 'F', tone: 'blue' },
+  { key: 'ops-grid', label: 'HR Employee', text: 'Person', tone: 'ink' },
+  { key: 'quality-star', label: 'Legal Employee', text: 'L', tone: 'gold' },
 ];
 
 export const DEFAULT_AVATAR_PRESET = 'service-orbit';
@@ -91,47 +91,47 @@ export function employeeAvatarImage(profile: AvatarSource): string {
 export const EMPLOYEE_TEMPLATES: EmployeeTemplate[] = [
   {
     key: 'service-specialist',
-    roleName: '研发',
-    avatarText: '研',
+    roleName: 'R&D',
+    avatarText: 'R',
     avatarTone: 'teal',
     avatarPreset: 'service-orbit',
-    description: '负责研发资料查询、代码任务拆解、SOP 执行和交付记录沉淀。',
-    workStyles: ['目标明确', '证据优先', '动作可追溯'],
-    expertiseTags: ['研发协作', '代码检索', 'SOP 执行'],
-    workModes: ['理解需求', '检索资料', '推进执行'],
+    description: 'Handles R&D knowledge lookup, code task breakdown, SOP execution, and delivery records.',
+    workStyles: ['Clear Objective', 'Evidence First', 'Traceable Actions'],
+    expertiseTags: ['R&D Collaboration', 'Code Search', 'SOP Execution'],
+    workModes: ['Understand Requirements', 'Retrieve Knowledge', 'Advance Execute'],
   },
   {
     key: 'after-sales',
-    roleName: '行政',
-    avatarText: '行',
+    roleName: 'Administration',
+    avatarText: 'Row',
     avatarTone: 'copper',
     avatarPreset: 'after-sales-seal',
-    description: '负责会议纪要、资料归档、跨部门事务跟进和结果同步。',
-    workStyles: ['流程推进', '及时追问', '留痕复盘'],
-    expertiseTags: ['资料归档', '会议纪要', '事务跟进'],
-    workModes: ['确认事项', '拆解步骤', '同步结果'],
+    description: 'Responsible for Meeting Notes, Knowledge Archive, cross-team follow-up and result synchronization.',
+    workStyles: ['Workflow Progress', 'Ask Follow-up Promptly', 'Audit and Review'],
+    expertiseTags: ['Knowledge Archive', 'Meeting Notes', 'Task Follow-Up'],
+    workModes: ['Confirmation', 'Break Down Steps', 'Sync Result'],
   },
   {
     key: 'knowledge-operator',
-    roleName: '知识运营',
-    avatarText: '知',
+    roleName: 'Knowledge Operations',
+    avatarText: 'K',
     avatarTone: 'olive',
     avatarPreset: 'knowledge-node',
-    description: '负责知识库检索、资料结构化归档、信息核对和答案沉淀。',
-    workStyles: ['证据优先', '结构清晰', '持续沉淀'],
-    expertiseTags: ['知识检索', '资料归档', '信息结构化'],
-    workModes: ['查资料', '做归档', '给答案'],
+    description: 'Handles knowledge retrieval, structured archiving, information verification, and answer retention.',
+    workStyles: ['Evidence First', 'Clear Structure', 'Continuous Learning'],
+    expertiseTags: ['Knowledge Retrieve', 'Knowledge Archive', 'Structure Information'],
+    workModes: ['Search Knowledge', 'Archive', 'Answer'],
   },
   {
     key: 'commerce-guide',
-    roleName: '财务',
-    avatarText: '财',
+    roleName: 'Finance',
+    avatarText: 'F',
     avatarTone: 'blue',
     avatarPreset: 'commerce-compass',
-    description: '负责报销核对、预算口径、财务资料检索和风险提示。',
-    workStyles: ['证据优先', '口径统一', '风险克制'],
-    expertiseTags: ['报销核对', '预算口径', '数据复盘'],
-    workModes: ['查规则', '核凭证', '给结论'],
+    description: 'Responsible for Expense Verification, budget standards, finance knowledge retrieval and risk alerts.',
+    workStyles: ['Evidence First', 'Consistent Standards', 'Risk-aware'],
+    expertiseTags: ['Expense Verification', 'Budget Definition', 'Data Review'],
+    workModes: ['Search Rules', 'Verify Documents', 'Conclude'],
   },
 ];
 
@@ -292,7 +292,7 @@ export function creatorNameFromMetadata(
 }
 
 export function displayNameWithCreator(name: string, creator?: string): string {
-  const cleanName = name.trim() || '未命名';
+  const cleanName = name.trim() || 'Untitled';
   const cleanCreator = (creator || '').trim();
   if (!cleanCreator) return cleanName;
   return `${cleanName} @${cleanCreator}`;
@@ -310,8 +310,8 @@ export function employeeProfile(agent?: AgentProfileRead | null): EmployeeProfil
     : 'preset';
   return {
     roleKey: stringFromMeta(metadata, 'role_key') || template?.key || '',
-    roleName: isOverall ? '开放广场' : stringFromMeta(metadata, 'role_name') || template?.roleName || '待补充岗位',
-    avatarText: isOverall ? '广' : stringFromMeta(metadata, 'avatar_text') || preset.text || template?.avatarText || '员',
+    roleName: isOverall ? 'Marketplace' : stringFromMeta(metadata, 'role_name') || template?.roleName || 'Role Not Set',
+    avatarText: isOverall ? 'M' : stringFromMeta(metadata, 'avatar_text') || preset.text || template?.avatarText || 'E',
     avatarTone: isOverall ? 'overall' : stringFromMeta(metadata, 'avatar_tone') || preset.tone || template?.avatarTone || 'teal',
     avatarKind: isOverall ? 'preset' : avatarKind,
     avatarPreset: isOverall ? 'overall' : stringFromMeta(metadata, 'avatar_preset') || preset.key,
@@ -324,9 +324,9 @@ export function employeeProfile(agent?: AgentProfileRead | null): EmployeeProfil
 }
 
 export function employeeDisplayName(agent?: AgentProfileRead | null): string {
-  if (!agent) return '数字员工';
-  if (agent.is_overall) return '开放广场';
-  return agent.name || '数字员工';
+  if (!agent) return 'Digital Employee';
+  if (agent.is_overall) return 'Marketplace';
+  return agent.name || 'Digital Employee';
 }
 
 export function employeeCreatorName(agent?: AgentProfileRead | null): string {
@@ -398,8 +398,8 @@ export function employeeBlankMetadata(currentMetadata: Record<string, unknown> =
     ...currentMetadata,
     blank_onboarding: true,
     role_key: stringFromMeta(currentMetadata, 'role_key'),
-    role_name: stringFromMeta(currentMetadata, 'role_name') || '待补充职位',
-    avatar_text: stringFromMeta(currentMetadata, 'avatar_text') || '员',
+    role_name: stringFromMeta(currentMetadata, 'role_name') || 'Position Not Set',
+    avatar_text: stringFromMeta(currentMetadata, 'avatar_text') || 'E',
     avatar_tone: stringFromMeta(currentMetadata, 'avatar_tone') || 'teal',
     avatar_kind: stringFromMeta(currentMetadata, 'avatar_kind') || 'preset',
     avatar_preset: stringFromMeta(currentMetadata, 'avatar_preset') || EMPLOYEE_AVATAR_PRESETS[0].key,

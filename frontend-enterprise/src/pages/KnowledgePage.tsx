@@ -123,16 +123,16 @@ type OkfLintIssue = {
 };
 
 const DEFAULT_INGEST_STEPS: IngestStepView[] = [
-  { key: 'queued', label: '排队中', progress: 0, status: 'pending' },
-  { key: 'parsing', label: '解析原始资料', progress: 0.08, status: 'pending' },
-  { key: 'normalizing', label: '规范化原始资料', progress: 0.16, status: 'pending' },
-  { key: 'documenting', label: '写入文档页', progress: 0.24, status: 'pending' },
-  { key: 'bucketing', label: '规划知识图谱', progress: 0.36, status: 'pending' },
-  { key: 'bucket_writing', label: '写入知识图谱', progress: 0.48, status: 'pending' },
-  { key: 'chunking', label: '生成引用来源', progress: 0.62, status: 'pending' },
-  { key: 'summarizing', label: '刷新 目录索引', progress: 0.74, status: 'pending' },
-  { key: 'discovering', label: '发现 SOP/工具', progress: 0.88, status: 'pending' },
-  { key: 'done', label: '完成入库', progress: 1, status: 'pending' },
+  { key: 'queued', label: 'Queued', progress: 0, status: 'pending' },
+  { key: 'parsing', label: 'Parse Source Material', progress: 0.08, status: 'pending' },
+  { key: 'normalizing', label: 'Normalize Source Material', progress: 0.16, status: 'pending' },
+  { key: 'documenting', label: 'Write Document Page', progress: 0.24, status: 'pending' },
+  { key: 'bucketing', label: 'Plan Knowledge Graph', progress: 0.36, status: 'pending' },
+  { key: 'bucket_writing', label: 'Write to Knowledge Graph', progress: 0.48, status: 'pending' },
+  { key: 'chunking', label: 'Generate Citation Sources', progress: 0.62, status: 'pending' },
+  { key: 'summarizing', label: 'Refresh Table of Contents', progress: 0.74, status: 'pending' },
+  { key: 'discovering', label: 'Discover SOP/Tool', progress: 0.88, status: 'pending' },
+  { key: 'done', label: 'Complete Ingestion', progress: 1, status: 'pending' },
 ];
 
 type KnowledgePageProps = {
@@ -257,9 +257,9 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
     });
   }, [documentSearch, visibleKnowledgeBases]);
 
-  const pageTitle = isOverallAgent ? '知识库广场' : '知识库';
-  const listLabel = isOverallAgent ? '知识库广场列表' : '知识库列表';
-  const listEmptyText = isOverallAgent ? '暂无知识库，点击「新增」创建一个吧' : '当前员工暂无知识库';
+  const pageTitle = isOverallAgent ? 'Knowledge Base Marketplace' : 'Knowledge Base';
+  const listLabel = isOverallAgent ? 'Knowledge Base Marketplace List' : 'Knowledge Base List';
+  const listEmptyText = isOverallAgent ? 'No Knowledge Bases Yet. Click "Add" to Create One.' : 'No knowledge bases for the current employee.';
 
   const stats = useMemo(() => ({
     total: visibleKnowledgeBases.length,
@@ -312,7 +312,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
     if (agents.length === 0) return;
     const resourceId = searchParams.get('resourceId') || undefined;
     if (isOverallAgent) {
-      notify.warning('请先选择一个数字员工，再从广场复制知识库');
+      notify.warning('Select a Digital Employee, Then Copy a Knowledge Base from the Marketplace');
     } else {
       void openImportKnowledgeBases('plaza', resourceId);
     }
@@ -370,7 +370,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       setAgentScopeLoaded(true);
     } catch (error) {
       clearKnowledgeViewState();
-      notify.error(error instanceof Error ? error.message : '加载员工失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load employee');
     }
   }
 
@@ -407,7 +407,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
         await loadOkfConcepts(fallbackKnowledgeBaseId, false);
       }
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '刷新知识库失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to Refresh Knowledge Base');
     } finally {
       setLoading(false);
     }
@@ -427,7 +427,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       setBuckets(rows);
     } catch (error) {
       setBuckets([]);
-      notify.error(error instanceof Error ? error.message : '加载内部索引失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load internal index');
     }
   }
 
@@ -451,7 +451,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
         setOkfLintIssues([]);
         return;
       }
-      notify.error(error instanceof Error ? error.message : '加载知识图谱失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load knowledge graph');
     } finally {
       if (showLoading) setOkfLoading(false);
     }
@@ -476,7 +476,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
   async function runKnowledgeSearch() {
     const query = searchQuery.trim();
     if (!query) {
-      notify.warning('请输入要调试的知识问题');
+      notify.warning('Enter a knowledge question to debug');
       return;
     }
     setSearchLoading(true);
@@ -498,7 +498,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       });
       setSearchResult(response);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '知识检索失败');
+      notify.error(error instanceof Error ? error.message : 'Knowledge Retrieval Failed');
     } finally {
       setSearchLoading(false);
     }
@@ -524,7 +524,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
         setImportSourceKnowledgeBases([]);
       }
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载员工失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load employee');
     }
   }
 
@@ -540,22 +540,22 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       setImportSourceKnowledgeBases(activeRows);
       return activeRows;
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载来源知识库失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load source knowledge base');
       return [];
     }
   }
 
   async function submitImportKnowledgeBases() {
     if (!agentId) {
-      notify.warning('请先选择一个数字员工');
+      notify.warning('Select a Digital Employee First');
       return;
     }
     if (!importSourceAgentId) {
-      notify.warning(importMode === 'plaza' ? '请选择开放广场' : '请选择来源员工');
+      notify.warning(importMode === 'plaza' ? 'Select the Marketplace' : 'Select a Source Employee');
       return;
     }
     if (importSelectedKnowledgeBaseIds.length === 0) {
-      notify.warning('请选择要复制的知识库');
+      notify.warning('Select a knowledge base to copy');
       return;
     }
     setImportLoading(true);
@@ -575,7 +575,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       setImportOpen(false);
       await refresh();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '复制知识库失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to copy knowledge base');
     } finally {
       setImportLoading(false);
     }
@@ -610,11 +610,11 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
         filename: file.name,
         content_base64: contentBase64,
       });
-      notify.success('已导入知识库备份包');
+      notify.success('Knowledge base backup imported.');
       setOkfImportOpen(false);
       await refresh();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '导入知识库备份包失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to import the knowledge base backup.');
     } finally {
       setOkfImporting(false);
     }
@@ -622,7 +622,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
 
   async function exportOkfBundle(targetKnowledgeBase = selectedKnowledgeBase) {
     if (!targetKnowledgeBase) {
-      notify.warning('请先选择知识库');
+      notify.warning('Select a Knowledge Base First');
       return;
     }
     const suffix = effectiveAgentId ? `&agent_id=${encodeURIComponent(effectiveAgentId)}` : '';
@@ -638,15 +638,15 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-      notify.success('已导出知识库备份包');
+      notify.success('Knowledge base backup exported.');
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '导出知识库备份包失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to export the knowledge base backup.');
     }
   }
 
   async function lintOkfBundle(targetKnowledgeBase = selectedKnowledgeBase) {
     if (!targetKnowledgeBase) {
-      notify.warning('请先选择知识库');
+      notify.warning('Select a Knowledge Base First');
       return;
     }
     if (targetKnowledgeBase.id !== selectedKnowledgeBase?.id) {
@@ -663,7 +663,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       setOkfLintReportOpen(true);
       notify.success(result.issue_count ? `发现 ${result.issue_count} 个待处理建议` : '知识图谱检查通过');
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '知识图谱检查失败');
+      notify.error(error instanceof Error ? error.message : 'Knowledge Graph Check Failed');
     } finally {
       setOkfLoading(false);
     }
@@ -700,10 +700,10 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       );
       setOkfConcepts((current) => current.map((item) => (item.id === next.id ? next : item)));
       setEditingConcept(null);
-      notify.success('已保存知识图谱');
+      notify.success('Knowledge Graph Saved');
       await loadOkfConcepts(selectedKnowledgeBase.id, false);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存知识图谱失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to save knowledge graph');
     }
   }
 
@@ -728,10 +728,10 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       });
       setKnowledgeBases((current) => current.map((item) => (item.id === next.id ? next : item)));
       setEditingKnowledgeBase(null);
-      notify.success('已保存知识库');
+      notify.success('Knowledge Base Saved');
       await refresh();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存知识库失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to save knowledge base');
     }
   }
 
@@ -743,10 +743,10 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
         status: active ? 'active' : 'archived',
       });
       setKnowledgeBases((current) => current.map((item) => (item.id === next.id ? next : item)));
-      notify.success(active ? '已上线知识库' : '已下线知识库');
+      notify.success(active ? 'Online Knowledge Base' : 'Offline Knowledge Base');
       await refresh();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : active ? '上线失败' : '下线失败');
+      notify.error(error instanceof Error ? error.message : active ? 'Publish Failed' : 'Unpublish Failed');
     }
   }
 
@@ -761,11 +761,11 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
     const suffix = effectiveAgentId ? `&agent_id=${encodeURIComponent(effectiveAgentId)}` : '';
     try {
       await api.delete(`/api/enterprise/knowledge-bases/${row.id}?tenant_id=${TENANT_ID}${suffix}`);
-      notify.success(branchMode ? '已移除知识库' : '已删除知识库');
+      notify.success(branchMode ? 'Removed Knowledge Base' : 'Deleted Knowledge Base');
       setDeleteKbTarget(null);
       await refresh();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '删除失败');
+      notify.error(error instanceof Error ? error.message : 'Delete Failed');
     }
   }
 
@@ -778,35 +778,35 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       setVersionKnowledgeBase(row);
       setKnowledgeBaseVersions(versions);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载版本失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load version');
     }
   }
 
   async function syncKnowledgeBaseFromOverall(row: KnowledgeBaseRead) {
     if (!agentId) {
-      notify.warning('请先选择员工');
+      notify.warning('Select Employee');
       return;
     }
     try {
       await api.post(`/api/enterprise/knowledge-bases/${row.id}/sync-from-overall?tenant_id=${TENANT_ID}&agent_id=${encodeURIComponent(agentId)}`);
-      notify.success('已从广场同步');
+      notify.success('Synced from Marketplace');
       await refresh();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '同步失败');
+      notify.error(error instanceof Error ? error.message : 'Sync Failed');
     }
   }
 
   async function promoteKnowledgeBaseToOverall(row: KnowledgeBaseRead) {
     if (!agentId) {
-      notify.warning('请先选择员工');
+      notify.warning('Select Employee');
       return;
     }
     try {
       await api.post(`/api/enterprise/knowledge-bases/${row.id}/promote-to-overall?tenant_id=${TENANT_ID}&agent_id=${encodeURIComponent(agentId)}`);
-      notify.success('已发布到广场');
+      notify.success('Publish to Marketplace');
       await refresh();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '推送失败');
+      notify.error(error instanceof Error ? error.message : 'Push Failed');
     }
   }
 
@@ -822,7 +822,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       await openKnowledgeBaseVersions(versionKnowledgeBase);
       await refresh();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '回滚失败');
+      notify.error(error instanceof Error ? error.message : 'Rollback Failed');
     }
   }
 
@@ -846,9 +846,9 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       setSelectedDocument((current) => (current?.id === next.id ? next : current));
       setEditingDocument(null);
       await loadBuckets(next, false);
-      notify.success('已保存文档');
+      notify.success('Document Saved');
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存文档失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to save document');
     }
   }
 
@@ -864,7 +864,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
         Object.fromEntries(chunks.map((chunk) => [chunk.id, { content: chunk.content, summary: chunk.summary || '' }])),
       );
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载引用来源失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load citation sources');
     }
   }
 
@@ -884,11 +884,11 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
           summary: chunkDrafts[chunk.id]?.summary ?? chunk.summary,
         });
       }
-      notify.success('已保存知识内容');
+      notify.success('Knowledge Content Saved');
       setEditingBucket(null);
       if (selectedDocument) await loadBuckets(selectedDocument, false);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存知识内容失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to save knowledge content');
     } finally {
       setContentSaving(false);
     }
@@ -898,7 +898,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
     return (
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label="知识库操作"
+          aria-label="Knowledge Base Actions"
           className="grid size-7 place-items-center rounded-[8px] text-[#858b9c] transition-colors outline-none hover:bg-black/5 hover:text-[#18181a]"
           onClick={(event) => event.stopPropagation()}
         >
@@ -907,50 +907,32 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
           <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
           {canManageCurrentScope && (
             <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => openEditKnowledgeBase(item)}>
-              <EditOutlined />
-              详情
-            </DropdownMenuItem>
+              <EditOutlined />详情</DropdownMenuItem>
           )}
           <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void openKnowledgeBaseVersions(item)}>
-            <HistoryOutlined />
-            版本管理
-          </DropdownMenuItem>
+            <HistoryOutlined />版本管理</DropdownMenuItem>
           <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void exportOkfBundle(item)}>
-            <DownloadOutlined />
-            导出知识库备份包
-          </DropdownMenuItem>
+            <DownloadOutlined />导出知识库备份包</DropdownMenuItem>
           <DropdownMenuItem className={MENU_ITEM_CLASS} disabled={okfLoading} onSelect={() => void lintOkfBundle(item)}>
-            <AuditOutlined />
-            知识图谱检查
-          </DropdownMenuItem>
+            <AuditOutlined />知识图谱检查</DropdownMenuItem>
           {!isOverallAgent && (
-            <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void syncKnowledgeBaseFromOverall(item)}>
-              从广场同步
-            </DropdownMenuItem>
+            <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void syncKnowledgeBaseFromOverall(item)}>从广场同步</DropdownMenuItem>
           )}
           {!isOverallAgent && (
-            <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void promoteKnowledgeBaseToOverall(item)}>
-              发布到广场
-            </DropdownMenuItem>
+            <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void promoteKnowledgeBaseToOverall(item)}>发布到广场</DropdownMenuItem>
           )}
           {canManageCurrentScope && (
             <>
               {item.status === 'archived' ? (
                 <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void setKnowledgeBaseStatus(item, true)}>
-                  <PlayCircleOutlined />
-                  上线
-                </DropdownMenuItem>
+                  <PlayCircleOutlined />上线</DropdownMenuItem>
               ) : (
                 <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => void setKnowledgeBaseStatus(item, false)}>
-                  <PauseCircleOutlined />
-                  下线
-                </DropdownMenuItem>
+                  <PauseCircleOutlined />下线</DropdownMenuItem>
               )}
               <DropdownMenuSeparator className="my-[2px] bg-[#eef0f4]" />
               <DropdownMenuItem variant="destructive" className={MENU_ITEM_DANGER_CLASS} onSelect={() => deleteKnowledgeBase(item)}>
-                <DeleteOutlined />
-                {isOverallAgent ? '删除' : '移除'}
-              </DropdownMenuItem>
+                <DeleteOutlined />{isOverallAgent ? '删除' : 'Remove'}</DropdownMenuItem>
             </>
           )}
         </DropdownMenuContent>
@@ -961,7 +943,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
   const knowledgeBaseColumns: DataTableColumn<KnowledgeBaseRead>[] = [
     {
       key: 'name',
-      title: '名称',
+      title: 'Name',
       render: (row) => (
         <div className="min-w-0">
           <strong className="block truncate text-[13px] font-medium text-[#18181a]">{row.name}</strong>
@@ -973,13 +955,13 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
     },
     {
       key: 'status',
-      title: '状态',
+      title: 'Status',
       width: 100,
       render: (row) => statusTag(row.status),
     },
     {
       key: 'creator',
-      title: '创建者',
+      title: 'Creator',
       width: 120,
       render: (row) => (
         <span className="block truncate text-[#858b9c]" title={resourceCreatorName(row)}>
@@ -989,7 +971,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
     },
     {
       key: 'content_stats',
-      title: '版本与内容',
+      title: 'Version and Content',
       width: 260,
       className: 'whitespace-normal',
       render: (row) => (
@@ -1003,7 +985,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
     },
     {
       key: 'actions',
-      title: '操作',
+      title: 'Actions',
       width: 70,
       align: 'right',
       render: (row) => renderKnowledgeBaseActions(row),
@@ -1023,7 +1005,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       <div className="flex min-w-0 items-start justify-between gap-[10px]">
         <div className="min-w-0">
           <strong className="block truncate text-[14px] font-semibold text-[#18181a]">{item.name}</strong>
-          <span className="mt-[2px] block truncate text-[12px] text-[#858b9c]">{item.description || '未填写描述'}</span>
+          <span className="mt-[2px] block truncate text-[12px] text-[#858b9c]">{item.description || 'No Description Entered'}</span>
           <span className="mt-[2px] block truncate text-[12px] text-[#858b9c]">创建者：{resourceCreatorName(item) || '-'}</span>
         </div>
         <span onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
@@ -1048,7 +1030,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
         title={pageTitle}
         description={isOverallAgent
           ? '维护知识库广场中的知识库、知识图谱与检索调试。'
-          : '维护当前数字员工的知识库、知识图谱与检索调试。'}
+          : 'Manage the current employee's knowledge bases, knowledge graph, and retrieval debugging.'}
       />
 
       <div className="mt-[20px] mb-[16px] flex flex-wrap items-center justify-end gap-[12px]">
@@ -1058,36 +1040,24 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
           disabled={loading}
           className={OUTLINE_ACTION_BUTTON_CLASS}
         >
-          <IconRefresh className={cn('size-[14px]', loading && 'animate-spin')} />
-          刷新
-        </UIButton>
+          <IconRefresh className={cn('size-[14px]', loading && 'animate-spin')} />刷新</UIButton>
         {canManageCurrentScope && (
           <DropdownMenu>
             <DropdownMenuTrigger data-guide-target="knowledge-create" className="flex h-[34px] items-center gap-[4px] rounded-[10px] bg-[#18181a] px-[20px] text-[12px] font-normal text-white outline-none transition-colors hover:bg-[#303030]">
-              <IconAdd className="size-[14px]" />
-              新增
-              <IconChevronDown className="size-[12px]" />
+              <IconAdd className="size-[14px]" />新增<IconChevronDown className="size-[12px]" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
               <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => handleCreateAction('blank')}>
-                <FileAddOutlined />
-                新建知识库
-              </DropdownMenuItem>
+                <FileAddOutlined />新建知识库</DropdownMenuItem>
               <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => handleCreateAction('okf')}>
-                <FileMarkdownOutlined />
-                导入知识库备份包
-              </DropdownMenuItem>
+                <FileMarkdownOutlined />导入知识库备份包</DropdownMenuItem>
               {!isOverallAgent && (
                 <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => handleCreateAction('plaza')}>
-                  <DownloadOutlined />
-                  从广场复制
-                </DropdownMenuItem>
+                  <DownloadOutlined />从广场复制</DropdownMenuItem>
               )}
               {!isOverallAgent && (
                 <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => handleCreateAction('employee')}>
-                  <TeamOutlined />
-                  从数字员工复制
-                </DropdownMenuItem>
+                  <TeamOutlined />从数字员工复制</DropdownMenuItem>
               )}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -1095,11 +1065,11 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       </div>
 
       <div className="flex flex-col gap-[24px] rounded-[20px_20px_0_0] bg-white p-[18px_18px_24px_18px] shadow-[0_-4px_16px_0_rgba(0,0,0,0.05)]">
-        <div className="flex flex-wrap items-stretch gap-[20px]" aria-label="知识库统计">
-          <StatCard label="知识库总数" value={stats.total} />
-          <StatCard label="已上线" value={stats.active} tone="green" />
-          <StatCard label="已下线" value={stats.archived} />
-          <StatCard label="文档总数" value={stats.documents} />
+        <div className="flex flex-wrap items-stretch gap-[20px]" aria-label="Knowledge Base Statistics">
+          <StatCard label="Total Knowledge Bases" value={stats.total} />
+          <StatCard label="Online" value={stats.active} tone="green" />
+          <StatCard label="Offline" value={stats.archived} />
+          <StatCard label="Total Documents" value={stats.documents} />
         </div>
 
         <div className="flex flex-col gap-[18px]">
@@ -1116,14 +1086,14 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
               data-lpignore="true"
               data-bwignore="true"
               value={documentSearch}
-              placeholder="搜索知识库名称、描述、状态或版本"
+              placeholder="Search Knowledge Base Name, Description, Status or Version"
               onChange={(event) => setDocumentSearch(event.target.value)}
               className="h-full min-w-0 flex-1 bg-transparent text-[12px] text-[#17191f] outline-none placeholder:text-[#c0c6d4]"
             />
             {documentSearch && (
               <button
                 type="button"
-                aria-label="清除搜索"
+                aria-label="Clear Search"
                 onClick={() => setDocumentSearch('')}
                 className="grid size-[16px] shrink-0 place-items-center text-[#c0c6d4] hover:text-[#858b9c]"
               >
@@ -1142,7 +1112,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
 
           <div className="hidden md:block">
             <DataTable
-              aria-label="知识库列表"
+              aria-label="Knowledge Base List"
               columns={knowledgeBaseColumns}
               data={pagination.pagedItems}
               rowKey={(row) => row.id}
@@ -1163,9 +1133,9 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       </div>
 
       <div className="mt-[16px] flex flex-col gap-[16px]">
-        <KCard title="知识图谱">
+        <KCard title="Knowledge Graph">
           {!selectedDocument ? (
-            <EmptyState description="选择知识库后查看文档卡片、知识索引和知识图谱" />
+            <EmptyState description="Select a knowledge base to view document cards, indexes, and the knowledge graph." />
           ) : (
             <目录索引Overview
               document={selectedDocument}
@@ -1180,7 +1150,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
           )}
         </KCard>
 
-        <KCard title="渐进检索调试">
+        <KCard title="Progressive Retrieval Debugging">
           <div className="flex w-full flex-col gap-[14px]">
             <div className="flex flex-wrap items-center gap-[10px]">
               <label className={cn(SEARCH_COMBO_CLASS, 'min-w-[280px] flex-1 max-w-[560px]')}>
@@ -1198,7 +1168,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
                       void runKnowledgeSearch();
                     }
                   }}
-                  placeholder="输入知识问题"
+                  placeholder="Input Knowledge Issue"
                 />
                 <button
                   type="button"
@@ -1206,7 +1176,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
                   disabled={searchLoading}
                   onClick={() => void runKnowledgeSearch()}
                 >
-                  {searchLoading ? '检索中…' : '检索'}
+                  {searchLoading ? 'Retrieve …' : 'Retrieve'}
                 </button>
               </label>
               <ModelConfigDropdown
@@ -1228,14 +1198,14 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
         open={importOpen}
         loading={importLoading}
         icon={<DatabaseOutlined />}
-        title={importMode === 'plaza' ? '从广场复制知识库' : '从数字员工复制知识库'}
-        sourcePlaceholder={importMode === 'plaza' ? '选择开放广场' : '选择来源员工'}
+        title={importMode === 'plaza' ? 'Copy knowledge base from Marketplace' : 'Copy knowledge base from a digital employee'}
+        sourcePlaceholder={importMode === 'plaza' ? 'Select Marketplace' : 'Select Source Employee'}
         sources={importMode === 'plaza'
-          ? openGalleryImportSourceOptions(agents, '开放广场')
+          ? openGalleryImportSourceOptions(agents, 'Marketplace')
           : visibleEmployeeAgents(agents, currentUser, { activeOnly: true, excludeAgentId: agentId })
             .map((item) => ({ value: item.id, label: item.name }))}
         sourceId={importSourceAgentId}
-        itemsLabel="选择知识库"
+        itemsLabel="Select Knowledge Base"
         items={importSourceKnowledgeBases.map((item) => ({
           id: item.id,
           label: (
@@ -1246,11 +1216,11 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
           ),
         }))}
         selectedIds={importSelectedKnowledgeBaseIds}
-        emptyText="没有可复制的知识库"
+        emptyText="No knowledge bases are available to copy."
         note={importMode === 'plaza'
-          ? '从开放广场复制可用知识库；不可复制内容不会出现在列表。'
-          : '从数字员工复制可用知识库；不可见内容不会出现在列表。'}
-        submitText="复制"
+          ? 'Copy an available knowledge base from the Marketplace. Items that cannot be copied are hidden.'
+          : 'Copy an available knowledge base from another employee. Invisible items are hidden.'}
+        submitText="Copy"
         onSourceChange={(value) => {
           setImportSourceAgentId(value);
           void loadImportSourceKnowledgeBases(value);
@@ -1259,7 +1229,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
         onClose={() => setImportOpen(false)}
         onSubmit={() => void submitImportKnowledgeBases()}
       />
-      <KDialog open={okfImportOpen} title="导入知识库备份包" onClose={() => setOkfImportOpen(false)}>
+      <KDialog open={okfImportOpen} title="Import Knowledge Base Backup" onClose={() => setOkfImportOpen(false)}>
         <FileDropzone
           accept=".zip,.md,.markdown"
           disabled={okfImporting}
@@ -1272,15 +1242,13 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       </KDialog>
       <KDialog
         open={okfLintReportOpen}
-        title={okfLintKnowledgeBase ? `知识图谱检查：${okfLintKnowledgeBase.name}` : '知识图谱检查'}
+        title={okfLintKnowledgeBase ? `知识图谱检查：${okfLintKnowledgeBase.name}` : 'Knowledge Graph Check'}
         width={820}
         onClose={() => setOkfLintReportOpen(false)}
         footer={<KDialogCancelButton onClick={() => setOkfLintReportOpen(false)}>关闭</KDialogCancelButton>}
       >
         <div className="flex flex-col gap-[14px]">
-          <p className="text-[13px] leading-[1.6] text-[#858b9c]">
-            用于检查当前知识库的知识图谱结构，发现断链、孤立页、重复主题等问题。检查结果仅作参考，不会自动修改数据。
-          </p>
+          <p className="text-[13px] leading-[1.6] text-[#858b9c]">用于检查当前知识库的知识图谱结构，发现断链、孤立页、重复主题等问题。检查结果仅作参考，不会自动修改数据。</p>
           {okfLintIssues.length === 0 ? (
             <EmptyState description="知识图谱检查通过" />
           ) : (
@@ -1292,10 +1260,10 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
                 >
                   <KTag color="gold">{issue.issue_type || 'warning'}</KTag>
                   <strong className="text-[13px] font-semibold wrap-break-word text-[#18181a]">
-                    {issue.title || issue.concept_id || '知识图谱检查'}
+                    {issue.title || issue.concept_id || 'Knowledge Graph Check'}
                   </strong>
                   <span className="text-[12px] wrap-break-word text-[#858b9c]">
-                    {issue.message || '待处理'}
+                    {issue.message || 'Pending'}
                   </span>
                   {issue.concept_id ? (
                     <small className="font-mono text-[12px] wrap-break-word text-[#858b9c]">
@@ -1310,16 +1278,14 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       </KDialog>
       <KDialog
         open={Boolean(viewingConcept)}
-        title={viewingConcept ? <WikiViewerTitle concept={viewingConcept} /> : '知识图谱'}
+        title={viewingConcept ? <WikiViewerTitle concept={viewingConcept} /> : 'Knowledge Graph'}
         width="min(1040px, calc(100vw - 48px))"
         onClose={() => setViewingConcept(null)}
         footer={(
           <>
             <KDialogCancelButton onClick={() => setViewingConcept(null)}>关闭</KDialogCancelButton>
             <KDialogPrimaryButton onClick={editViewingConcept}>
-              <EditOutlined />
-              编辑知识图谱
-            </KDialogPrimaryButton>
+              <EditOutlined />编辑知识图谱</KDialogPrimaryButton>
           </>
         )}
       >
@@ -1336,7 +1302,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
               </strong>
             </div>
           ) : (
-            '编辑知识图谱'
+            'Edit Knowledge Graph'
           )
         }
         width="min(1120px, calc(100vw - 48px))"
@@ -1359,15 +1325,13 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
                 <span className="text-[12px] font-semibold text-[#858b9c]">页面路径</span>
                 <strong className="text-[13px] wrap-break-word text-[#18181a]">{editingConcept.concept_id}</strong>
                 <span className="text-[12px] font-semibold text-[#858b9c]">链接</span>
-                <strong className="text-[13px] text-[#18181a]">{editingConcept.links.length} 个</strong>
+                <strong className="text-[13px] text-[#18181a]">{editingConcept.links.length} items</strong>
                 <span className="text-[12px] font-semibold text-[#858b9c]">引用</span>
-                <strong className="text-[13px] text-[#18181a]">{editingConcept.citations.length} 个</strong>
+                <strong className="text-[13px] text-[#18181a]">{editingConcept.citations.length} items</strong>
                 <span className="text-[12px] font-semibold text-[#858b9c]">更新时间</span>
                 <strong className="text-[13px] text-[#18181a]">{formatDateTime(editingConcept.updated_at)}</strong>
               </div>
-              <div className="rounded-[12px] border border-[#eceef1] bg-white p-[12px] text-[13px] leading-[1.65] text-[#858b9c]">
-                知识图谱以结构化文本保存，标题和摘要会同步写入内容。
-              </div>
+              <div className="rounded-[12px] border border-[#eceef1] bg-white p-[12px] text-[13px] leading-[1.65] text-[#858b9c]">知识图谱以结构化文本保存，标题和摘要会同步写入内容。</div>
             </aside>
             <section className="flex min-w-0 flex-col gap-[16px]">
               <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-[minmax(0,1.4fr)_minmax(180px,0.6fr)]">
@@ -1425,7 +1389,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       </KDialog>
       <KDialog
         open={Boolean(editingKnowledgeBase)}
-        title="知识库详情"
+        title="Knowledge Base Details"
         onClose={() => setEditingKnowledgeBase(null)}
         footer={(
           <>
@@ -1438,13 +1402,13 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
           <Input
             value={knowledgeBaseDraft.name}
             onChange={(event) => setKnowledgeBaseDraft((prev) => ({ ...prev, name: event.target.value }))}
-            placeholder="知识库名称"
+            placeholder="Knowledge Base Name"
           />
           <Textarea
             rows={4}
             value={knowledgeBaseDraft.description}
             onChange={(event) => setKnowledgeBaseDraft((prev) => ({ ...prev, description: event.target.value }))}
-            placeholder="知识库描述"
+            placeholder="Knowledge Base Description"
           />
           <UISelect
             value={knowledgeBaseDraft.status}
@@ -1471,22 +1435,20 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
           aria-label="版本列表"
           rowKey={(row) => row.id}
           data={knowledgeBaseVersions}
-          emptyText="暂无版本记录"
+          emptyText="No version history"
           columns={[
-            { key: 'version', title: '版本', render: (row) => row.version },
-            { key: 'name', title: '名称', render: (row) => row.name },
-            { key: 'status', title: '状态', render: (row) => statusTag(String(row.status)) },
+            { key: 'version', title: 'Version', render: (row) => row.version },
+            { key: 'name', title: 'Name', render: (row) => row.name },
+            { key: 'status', title: 'Status', render: (row) => statusTag(String(row.status)) },
             { key: 'is_head', title: 'Head', render: (row) => (row.is_head ? <KTag color="green">当前</KTag> : null) },
-            { key: 'updated_at', title: '更新时间', render: (row) => String(row.updated_at).slice(0, 10) },
+            { key: 'updated_at', title: 'Update Time', render: (row) => String(row.updated_at).slice(0, 10) },
             {
               key: 'actions',
-              title: '操作',
+              title: 'Actions',
               width: 96,
               render: (row) =>
                 !isOverallAgent && !row.is_head ? (
-                  <UIButton variant="outline" size="sm" onClick={() => void rollbackKnowledgeBaseVersion(row)}>
-                    回滚
-                  </UIButton>
+                  <UIButton variant="outline" size="sm" onClick={() => void rollbackKnowledgeBaseVersion(row)}>回滚</UIButton>
                 ) : null,
             },
           ] as DataTableColumn<KnowledgeBaseVersionRead>[]}
@@ -1507,7 +1469,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
           <Input
             value={documentDraft.title}
             onChange={(event) => setDocumentDraft((prev) => ({ ...prev, title: event.target.value }))}
-            placeholder="文档标题"
+            placeholder="Document Title"
           />
           <UISelect
             value={documentDraft.status}
@@ -1541,13 +1503,13 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
           <Input
             value={bucketDraft.title}
             onChange={(event) => setBucketDraft((prev) => ({ ...prev, title: event.target.value }))}
-            placeholder="内部索引标题"
+            placeholder="Internal Index Title"
           />
           <Textarea
             rows={4}
             value={bucketDraft.summary}
             onChange={(event) => setBucketDraft((prev) => ({ ...prev, summary: event.target.value }))}
-            placeholder="内部索引摘要"
+            placeholder="Internal Index Summary"
           />
           <div className="flex flex-col gap-[12px]">
             {bucketChunks.map((chunk) => (
@@ -1579,7 +1541,7 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
                       [chunk.id]: { ...(prev[chunk.id] || { content: '', summary: chunk.summary || '' }), content: event.target.value },
                     }))
                   }
-                  placeholder="引用来源内容"
+                  placeholder="Citation Sources Content"
                 />
               </div>
             ))}
@@ -1590,11 +1552,11 @@ export default function KnowledgeManagePage({ currentUser, onLogout }: Knowledge
       <ConfirmDialog
         open={Boolean(deleteKbTarget)}
         onOpenChange={(open) => !open && setDeleteKbTarget(null)}
-        title={deleteKbTarget ? `${isOverallAgent ? '删除' : '移除'}知识库：${deleteKbTarget.name}` : ''}
+        title={deleteKbTarget ? `${isOverallAgent ? 'Delete' : 'Remove'}知识库：${deleteKbTarget.name}` : ''}
         description={!isOverallAgent
-          ? '这只会在当前数字员工中隐藏该知识库；开放广场和其他数字员工仍然保留。'
-          : '开放广场会永久删除该知识库及其文档、内部索引、引用来源和版本记录。'}
-        confirmText={isOverallAgent ? '删除' : '移除'}
+          ? 'This only hides the knowledge base for the current employee. The Marketplace and other employees keep it.'
+          : 'The Marketplace will permanently delete this knowledge base, including documents, internal indexes, citations, and version history.'}
+        confirmText={isOverallAgent ? 'Delete' : 'Remove'}
         onConfirm={() => void runDeleteKnowledgeBase()}
       />
     </div>
@@ -1707,7 +1669,7 @@ export function KnowledgeAddPage({ currentUser }: KnowledgePageProps = {}) {
       const rows = await api.get<KnowledgeBaseRead[]>(`/api/enterprise/knowledge-bases?tenant_id=${TENANT_ID}${suffix}`);
       setKnowledgeBases(rows);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载知识库失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load knowledge base');
     }
   }
 
@@ -1729,7 +1691,7 @@ export function KnowledgeAddPage({ currentUser }: KnowledgePageProps = {}) {
 
   async function uploadFile(file: File) {
     if (!isEnterpriseAdmin(currentUser) && !agentId) {
-      notify.warning('请先选择一个数字员工');
+      notify.warning('Select a Digital Employee First');
       return;
     }
     try {
@@ -1743,9 +1705,9 @@ export function KnowledgeAddPage({ currentUser }: KnowledgePageProps = {}) {
       });
       setJobs((prev) => ({ ...prev, [job.id]: job }));
       await refreshKnowledgeBases();
-      notify.success('已创建知识库和入库任务');
+      notify.success('Created Knowledge Base and Ingestion Task');
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '上传失败');
+      notify.error(error instanceof Error ? error.message : 'Upload Failed');
     }
   }
 
@@ -1757,9 +1719,9 @@ export function KnowledgeAddPage({ currentUser }: KnowledgePageProps = {}) {
         `/api/enterprise/knowledge/jobs/${job.id}/cancel?tenant_id=${TENANT_ID}`,
       );
       setJobs((prev) => ({ ...prev, [next.id]: next }));
-      notify.success(next.status === 'cancelled' ? '已取消入库任务' : '已发送取消请求');
+      notify.success(next.status === 'cancelled' ? 'Cancelled Ingestion Task' : 'Send Cancel Request');
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '取消入库任务失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to Cancel Ingestion Task');
     } finally {
       setCancellingJobIds((current) => current.filter((id) => id !== job.id));
     }
@@ -1784,28 +1746,28 @@ export function KnowledgeAddPage({ currentUser }: KnowledgePageProps = {}) {
       });
       setDiscoveryModalOpen(true);
     } catch (error) {
-      notify.warning(error instanceof Error ? error.message : '加载知识发现建议失败');
+      notify.warning(error instanceof Error ? error.message : 'Failed to load knowledge discovery suggestions');
     }
   }
 
   async function confirmDiscovery(item: KnowledgeDiscoveryRead) {
     try {
       await api.post(`/api/enterprise/knowledge/discoveries/${item.id}/confirm?tenant_id=${TENANT_ID}`);
-      notify.success('已确认建议');
+      notify.success('Confirmed Suggestion');
       setPendingDiscoveries((current) => current.filter((entry) => entry.id !== item.id));
       await refreshKnowledgeBases();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '确认失败');
+      notify.error(error instanceof Error ? error.message : 'Confirm Failed');
     }
   }
 
   async function rejectDiscovery(item: KnowledgeDiscoveryRead) {
     try {
       await api.post(`/api/enterprise/knowledge/discoveries/${item.id}/reject?tenant_id=${TENANT_ID}`);
-      notify.success('已拒绝建议');
+      notify.success('Rejected Suggestion');
       setPendingDiscoveries((current) => current.filter((entry) => entry.id !== item.id));
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '拒绝失败');
+      notify.error(error instanceof Error ? error.message : 'Reject Failed');
     }
   }
 
@@ -1819,9 +1781,7 @@ export function KnowledgeAddPage({ currentUser }: KnowledgePageProps = {}) {
             <span className="text-[13px] text-[#858b9c]">上传业务文档后，系统会先生成知识图谱，再刷新目录索引、引用来源与自发现建议。</span>
           </div>
             <UIButton variant="outline" onClick={() => navigate('/enterprise/knowledge')}>
-              <RightOutlined />
-              返回
-            </UIButton>
+              <RightOutlined />返回</UIButton>
         </div>
 
         <KCard className="knowledge-upload-card" bodyClassName="flex flex-col gap-[16px]">
@@ -1840,9 +1800,7 @@ export function KnowledgeAddPage({ currentUser }: KnowledgePageProps = {}) {
                 className="knowledge-base-target"
               >
                 <span>{item.name}</span>
-                <small>
-                  {item.document_count} 文档 / {item.bucket_count} 目录 / {item.chunk_count} 引用
-                </small>
+                <small>{item.document_count} 文档 / {item.bucket_count} 目录 / {item.chunk_count} 引用</small>
               </div>
             ))}
           </div>
@@ -1864,7 +1822,7 @@ export function KnowledgeAddPage({ currentUser }: KnowledgePageProps = {}) {
 
         <KCard title="入库任务">
           {sortedJobs.length === 0 ? (
-            <EmptyState description="上传后这里会显示原始资料、知识图谱和引用来源入库进度" />
+            <EmptyState description="After upload, this area shows ingestion progress for source material, the knowledge graph, and citations." />
           ) : (
             <div className="knowledge-jobs">
               {sortedJobs.map((job) => (
@@ -1882,14 +1840,14 @@ export function KnowledgeAddPage({ currentUser }: KnowledgePageProps = {}) {
 
       <KDialog
         open={discoveryModalOpen && pendingDiscoveries.length > 0}
-        title="发现可新增资源"
+        title="Discover Resources to Add"
         width={820}
         className="knowledge-discovery-modal"
         onClose={() => setDiscoveryModalOpen(false)}
       >
         <DiscoveryColumn
-          title="可确认建议"
-          description="模型从本次上传的知识中发现了技能或工具草案，确认后才会写入系统。"
+          title="Confirmable Suggestions"
+          description="The model found skill or tool drafts in the uploaded knowledge. They are written only after confirmation."
           items={pendingDiscoveries}
           onConfirm={confirmDiscovery}
           onReject={rejectDiscovery}
@@ -1932,7 +1890,7 @@ function KnowledgeJobCard({
               onClick={() => onCancel(job)}
             >
               <CloseOutlined />
-              {cancelling ? '取消中' : '取消'}
+              {cancelling ? 'Cancel' : 'Cancel'}
             </UIButton>
           )}
         </div>
@@ -2033,7 +1991,7 @@ function ingestSteps(job: KnowledgeIngestJobRead): IngestStepView[] {
 }
 
 function stageLabelFallback(stage: string): string {
-  return DEFAULT_INGEST_STEPS.find((item) => item.key === stage)?.label || stage || '处理中';
+  return DEFAULT_INGEST_STEPS.find((item) => item.key === stage)?.label || stage || 'Processing';
 }
 
 function stringFromMetadata(value: unknown): string {
@@ -2116,7 +2074,7 @@ function 目录索引Overview({
   const previewWikiStructure = wikiIndexGroups.slice(0, STRUCTURE_PREVIEW_LIMIT);
   const previewConcepts = okfConcepts.slice(0, OKF_PREVIEW_LIMIT);
   const documentTitle = String(documentCard.title || document.title || knowledgeBase?.name || document.filename);
-  const documentSummary = String(documentCard.summary || '暂无文档摘要');
+  const documentSummary = String(documentCard.summary || 'No document summary');
   const sourceMarkdown = useMemo(() => documentSourceMarkdown(document, documentSummary), [document, documentSummary]);
   const totalChunkCount = buckets.reduce((sum, bucket) => sum + (bucket.chunk_count || 0), 0) || document.chunk_count || 0;
   const evidenceBuckets = useMemo(
@@ -2163,10 +2121,10 @@ function 目录索引Overview({
     }
   > = {
     sections: {
-      title: '目录索引',
-      description: '按目录结构组织知识范围，先看主题，再进入知识图谱。',
+      title: 'Table of Contents',
+      description: 'Organize the knowledge scope by directory: review topics first, then open the knowledge graph.',
       count: wikiIndexGroups.length,
-      emptyText: '暂无目录索引',
+      emptyText: 'No table of contents',
       items: previewWikiStructure.map((group) => ({
         key: group.key,
         title: group.title,
@@ -2175,10 +2133,10 @@ function 目录索引Overview({
       })),
     },
     wiki: {
-      title: '知识图谱',
-      description: '可读知识页，用于长期沉淀、跨文档综合和数字员工复制。',
+      title: 'Knowledge Graph',
+      description: 'Readable Knowledge Page, for long-term retention, cross-document synthesis and Digital Employee Copy.',
       count: okfConcepts.length,
-      emptyText: '暂无知识图谱',
+      emptyText: 'No knowledge graph',
       items: previewConcepts.map((concept) => ({
         key: concept.id,
         title: concept.title || concept.concept_id,
@@ -2187,10 +2145,10 @@ function 目录索引Overview({
       })),
     },
     evidence: {
-      title: '引用来源',
-      description: '保留切片内容、原文片段和来源路径，用于回答溯源。',
+      title: 'Citation Sources',
+      description: 'Keep chunk content, source excerpts, and source paths for answer traceability.',
       count: totalChunkCount,
-      emptyText: '暂无引用来源',
+      emptyText: 'No citation sources',
       items: previewEvidence,
     },
   };
@@ -2208,9 +2166,7 @@ function 目录索引Overview({
         </div>
         <div className="knowledge-pageindex-actions">
           <UIButton variant="outline" className={OUTLINE_ACTION_BUTTON_SM_CLASS} onClick={() => openDetail('document')}>
-            <EditOutlined />
-            详情
-          </UIButton>
+            <EditOutlined />详情</UIButton>
         </div>
         <div className="knowledge-document-meta">
           <button type="button" className="knowledge-stat-pill" onClick={() => openDetail('document')}>
@@ -2259,13 +2215,11 @@ function 目录索引Overview({
               type="button"
               className="text-[13px] text-[#1a71ff] transition-colors hover:text-[#4a8dff]"
               onClick={() => openContentDetail(activeContentView)}
-            >
-              查看全部
-            </button>
+            >查看全部</button>
           </div>
         </div>
         {activeContentView === 'sections' && (
-          <div className="knowledge-layer-explain" aria-label="知识层级说明">
+          <div className="knowledge-layer-explain" aria-label="Knowledge Hierarchy Description">
             <span>
               <strong>目录索引</strong>
               <small>目录索引，用于按资料、章节、主题逐级展开</small>
@@ -2302,12 +2256,12 @@ function 目录索引Overview({
                 }}
                 title={
                   activeContentView === 'sections' && entry.indexGroup
-                    ? '查看目录下的知识图谱'
+                    ? 'View Directory Knowledge Graph'
                     : (activeContentView === 'sections' || activeContentView === 'wiki') && entry.concept
-                      ? '查看知识图谱'
+                      ? 'View Knowledge Graph'
                       : activeContentView === 'evidence'
-                        ? '查看引用来源'
-                      : '查看详情'
+                        ? 'View Citation Sources'
+                      : 'View Details'
                 }
               >
                 <strong>{entry.title}</strong>
@@ -2333,9 +2287,7 @@ function 目录索引Overview({
                 <h4 className="my-[4px] text-[16px] font-semibold text-foreground">{documentTitle}</h4>
               </div>
               <UIButton variant="outline" className={OUTLINE_ACTION_BUTTON_SM_CLASS} onClick={() => onEditDocument(document)}>
-                <EditOutlined />
-                修改
-              </UIButton>
+                <EditOutlined />修改</UIButton>
             </div>
             <section className="knowledge-document-md-panel">
               <div className="knowledge-document-md-panel-head">
@@ -2349,7 +2301,7 @@ function 目录索引Overview({
             <section className="knowledge-document-md-panel">
               <div className="knowledge-document-md-panel-head">
                 <strong>原始资料</strong>
-                <KTag>{Array.isArray(metadata.section_tree) ? metadata.section_tree.length : 0} 段</KTag>
+                <KTag>{Array.isArray(metadata.section_tree) ? metadata.section_tree.length : 0} Section</KTag>
               </div>
               <div className="knowledge-document-md-scroll is-source">
                 <MarkdownPreview markdown={sourceMarkdown || '暂无原始资料'} />
@@ -2379,7 +2331,7 @@ function 目录索引Overview({
         {detailView === 'sections' && (
           <div className="knowledge-wiki-map">
             {wikiIndexGroups.length === 0 ? (
-              <EmptyState description="暂无 目录索引 目录" />
+              <EmptyState description="No table of contents directory" />
             ) : (
               wikiIndexGroups.map((group) => (
                 <section
@@ -2393,7 +2345,7 @@ function 目录索引Overview({
                       <strong>{group.title}</strong>
                       <small>{group.description}</small>
                     </div>
-                    <KTag>{group.concepts.length} 页</KTag>
+                    <KTag>{group.concepts.length} Page</KTag>
                   </div>
                   <div className="knowledge-index-page-list">
                     {group.concepts.slice(0, 8).map((concept) => (
@@ -2412,7 +2364,7 @@ function 目录索引Overview({
         {detailView === 'evidence' && (
           <div className="knowledge-concept-list">
             {evidenceBuckets.length === 0 ? (
-              <EmptyState description="暂无引用来源" />
+              <EmptyState description="No citation sources" />
             ) : (
               evidenceBuckets.map((bucket) => {
                 const contentMarkdown = bucketContentMarkdown(bucket);
@@ -2429,18 +2381,14 @@ function 目录索引Overview({
                           {bucketStatusTag(bucket)}
                           <KTag>{bucket.chunk_count} 个切片</KTag>
                         </div>
-                        <h5 className="mt-[6px] mb-0 text-[15px] font-semibold text-foreground">
-                          {bucket.title || bucket.bucket_key || '引用来源'}
-                        </h5>
+                        <h5 className="mt-[6px] mb-0 text-[15px] font-semibold text-foreground">{bucket.title || bucket.bucket_key || '引用来源'}</h5>
                       </div>
                       <UIButton
                         variant="outline"
                         size="sm"
                         onClick={() => onEditBucket(bucket)}
                       >
-                        <EditOutlined />
-                        编辑
-                      </UIButton>
+                        <EditOutlined />编辑</UIButton>
                     </div>
                     {bucket.summary ? (
                       <p className="my-[6px] text-[13px] leading-[1.65] text-[#858b9c]">{bucket.summary}</p>
@@ -2459,7 +2407,7 @@ function 目录索引Overview({
         {detailView === 'wiki' && (
           <div className="knowledge-concept-list">
             {okfConcepts.length === 0 ? (
-              <EmptyState description="暂无知识图谱" />
+              <EmptyState description="No knowledge graph" />
             ) : (
               okfConcepts.map((concept) => (
                 <div
@@ -2492,9 +2440,7 @@ function 目录索引Overview({
                         onEditConcept(concept);
                       }}
                     >
-                      <EditOutlined />
-                      编辑
-                    </UIButton>
+                      <EditOutlined />编辑</UIButton>
                   </div>
                   <p className="my-[6px] text-[13px] text-[#858b9c]">{concept.description || conceptSummary(concept)}</p>
                   <div className="flex flex-wrap items-center gap-[6px]">
@@ -2546,12 +2492,12 @@ function WikiConceptViewer({ concept }: { concept: KnowledgeConceptRead }) {
         <p className="text-[14px] leading-[1.65] text-[#18181a]">{concept.description || conceptSummary(concept)}</p>
       </section>
 
-      <section className="grid min-w-0 gap-[10px] grid-cols-[repeat(auto-fit,minmax(160px,1fr))]" aria-label="知识图谱元信息">
+      <section className="grid min-w-0 gap-[10px] grid-cols-[repeat(auto-fit,minmax(160px,1fr))]" aria-label="Knowledge Graph Metadata">
         {[
-          { label: '页面路径', value: concept.concept_id },
-          { label: '链接', value: `${links.length} 个` },
-          { label: '引用', value: `${citations.length} 个` },
-          { label: '更新时间', value: formatDateTime(concept.updated_at) },
+          { label: 'Page Path', value: concept.concept_id },
+          { label: 'Link', value: `${links.length} 个` },
+          { label: 'Citation', value: `${citations.length} 个` },
+          { label: 'Update Time', value: formatDateTime(concept.updated_at) },
         ].map((item) => (
           <div
             key={item.label}
@@ -2564,11 +2510,11 @@ function WikiConceptViewer({ concept }: { concept: KnowledgeConceptRead }) {
       </section>
 
       <section className="rounded-[16px] border border-[#eceef1] bg-white p-[18px]">
-        <MarkdownPreview markdown={body || '暂无正文'} />
+        <MarkdownPreview markdown={body || 'No full text'} />
       </section>
 
       {(links.length > 0 || citations.length > 0 || sourceRefs.length > 0) && (
-        <section className="grid min-w-0 grid-cols-1 gap-[10px] xl:grid-cols-3" aria-label="知识链接与引用">
+        <section className="grid min-w-0 grid-cols-1 gap-[10px] xl:grid-cols-3" aria-label="Knowledge Link and Citation">
           {links.length > 0 && (
             <div className="flex min-w-0 flex-col gap-[10px] overflow-hidden rounded-[14px] border border-[#eceef1] bg-white p-[14px]">
               <strong className="text-[13px] font-semibold text-[#18181a]">关联页面</strong>
@@ -2609,7 +2555,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
   const normalized = normalizeMarkdownForDisplay(markdown);
   return (
     <div className="knowledge-markdown-preview">
-      {renderMarkdownBlocks(normalized || '暂无内容')}
+      {renderMarkdownBlocks(normalized || 'No content')}
     </div>
   );
 }
@@ -2652,7 +2598,7 @@ function KnowledgeBucketLinks({ bucket, evidenceOnly = false }: { bucket: Knowle
           </div>
         </>
       )}
-      <span className="text-[13px] text-[#858b9c]">{evidenceOnly ? '引用来源' : '代表引用'}</span>
+      <span className="text-[13px] text-[#858b9c]">{evidenceOnly ? '引用来源' : 'Representative Citation'}</span>
       <div className="knowledge-evidence-token-list">
         {representativeChunks.length === 0 ? (
           bucket.chunk_count > 0 ? <KTag>{bucket.chunk_count} 个引用来源</KTag> : <KTag>暂无可读代表来源</KTag>
@@ -2665,11 +2611,11 @@ function KnowledgeBucketLinks({ bucket, evidenceOnly = false }: { bucket: Knowle
 }
 
 function knowledgeDetailTitle(view: KnowledgeDetailView | null) {
-  if (view === 'document') return '文档详情';
-  if (view === 'sections') return '目录索引 目录';
-  if (view === 'wiki') return '知识图谱';
-  if (view === 'evidence') return '引用来源';
-  return '知识详情';
+  if (view === 'document') return 'Document Details';
+  if (view === 'sections') return 'Table of Contents Directory';
+  if (view === 'wiki') return 'Knowledge Graph';
+  if (view === 'evidence') return 'Citation Sources';
+  return 'Knowledge Details';
 }
 
 function bucketSourceSections(bucket: KnowledgeBucketRead) {
@@ -2718,7 +2664,7 @@ function previewEvidenceItems(buckets: KnowledgeBucketRead[], chunkCount: number
       const contentPreview = bucketContentMarkdown(bucket).replace(/\s+/g, ' ').trim().slice(0, 180);
       return {
         key: bucket.id,
-        title: bucket.title || bucket.bucket_key || '引用来源',
+        title: bucket.title || bucket.bucket_key || 'Citation Sources',
         summary: contentPreview || (sourceSections.length
           ? `${bucket.chunk_count} 个引用来源，覆盖 ${sourceSections.join(' / ')}`
           : `${bucket.chunk_count} 个引用来源，已完成桶级映射。`),
@@ -2736,11 +2682,11 @@ function previewEvidenceItems(buckets: KnowledgeBucketRead[], chunkCount: number
     }));
   }
 
-  if (chunkCount > 0) {
+  if (chunkCount >0) {
     return [
       {
         key: 'chunk-total',
-        title: '已入库引用来源',
+        title: 'Citation Sources Indexed',
         summary: `共 ${chunkCount} 个引用来源，当前暂无可展示的桶级代表来源。`,
       },
     ];
@@ -2759,7 +2705,7 @@ function KnowledgeSearchDebug({
   compact?: boolean;
 }) {
   if (loading) {
-    return <span className="text-[13px] text-[#858b9c]">正在按目录索引和知识图谱检索，并整理引用来源...</span>;
+    return<span className="text-[13px] text-[#858b9c]">正在按目录索引和知识图谱检索，并整理引用来源...</span>;
   }
   if (!result) {
     return <EmptyState description="尚未运行检索" />;
@@ -2848,7 +2794,7 @@ function DiscoveryColumn({
         <KTag>{items.length}</KTag>
       </div>
       {items.length === 0 ? (
-        <EmptyState description="暂无内容" />
+        <EmptyState description="No content" />
       ) : (
         <div className="knowledge-discovery-list flex flex-col gap-[12px]">
           {items.map((item) => (
@@ -2890,18 +2836,18 @@ function DiscoveryColumn({
 function routePhaseLabel(phase: string) {
   const map: Record<string, string> = {
     document_route: '选择知识库文档',
-    document_route_lexical: '按相关性选择知识库文档',
-    okf_concept_route: '选择知识图谱',
-    okf_only: '仅命中知识图谱',
-    bucket_route: '展开内部索引',
-    bucket_route_lexical: '按相关性选择内部索引',
-    section_expand: '读取来源',
-    read_chunks: '读取引用来源',
-    evidence_pack: '整理引用来源包',
-    no_documents: '没有文档',
-    no_buckets: '没有内部索引',
+    document_route_lexical: 'Select Knowledge Base Documents by Relevance',
+    okf_concept_route: 'Select Knowledge Graph',
+    okf_only: 'Matched only Knowledge Graph',
+    bucket_route: 'Expand Internal Index',
+    bucket_route_lexical: 'Select Internal Indexes by Relevance',
+    section_expand: 'Read Source',
+    read_chunks: 'Read Citation Sources',
+    evidence_pack: 'Organize Citation Source Package',
+    no_documents: 'No Documents',
+    no_buckets: 'No Internal Indexes',
   };
-  return map[phase] || phase || '检索阶段';
+  return map[phase] || phase || 'Retrieve Phase';
 }
 
 function isEmptyDefaultKnowledgeBase(item: KnowledgeBaseRead) {
@@ -2910,7 +2856,7 @@ function isEmptyDefaultKnowledgeBase(item: KnowledgeBaseRead) {
     return true;
   }
   return (
-    item.name === '默认知识库' &&
+    item.name === 'Default Knowledge Base' &&
     item.document_count === 0 &&
     item.bucket_count === 0 &&
     item.chunk_count === 0
@@ -2923,19 +2869,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function statusTag(status: string) {
   const map: Record<string, { color: string; label: string }> = {
-    active: { color: 'green', label: '已上线' },
-    published: { color: 'green', label: '已发布' },
-    archived: { color: 'default', label: '已下线' },
-    draft: { color: 'default', label: '草稿' },
-    succeeded: { color: 'green', label: '已完成' },
-    ready: { color: 'green', label: '达标' },
-    confirmed: { color: 'green', label: '已确认' },
-    failed: { color: 'red', label: '失败' },
-    pending: { color: 'gold', label: '待处理' },
-    running: { color: 'processing', label: '处理中' },
-    queued: { color: 'gold', label: '排队中' },
-    cancel_requested: { color: 'gold', label: '取消中' },
-    cancelled: { color: 'default', label: '已取消' },
+    active: { color: 'green', label: 'Online' },
+    published: { color: 'green', label: 'Published' },
+    archived: { color: 'default', label: 'Offline' },
+    draft: { color: 'default', label: 'Draft' },
+    succeeded: { color: 'green', label: 'Completed' },
+    ready: { color: 'green', label: 'Meets Target' },
+    confirmed: { color: 'green', label: 'Confirmed' },
+    failed: { color: 'red', label: 'Failed' },
+    pending: { color: 'gold', label: 'Pending' },
+    running: { color: 'processing', label: 'Processing' },
+    queued: { color: 'gold', label: 'Queued' },
+    cancel_requested: { color: 'gold', label: 'Cancel' },
+    cancelled: { color: 'default', label: 'Cancelled' },
   };
   const item = map[status] || { color: 'gold', label: status };
   return <KTag color={item.color}>{item.label}</KTag>;
@@ -3006,7 +2952,7 @@ function KCard({
 }
 
 function KDialogCancelButton({
-  children = '取消',
+  children = 'Cancel',
   className,
   ...props
 }: React.ComponentProps<typeof UIButton>) {
@@ -3149,16 +3095,16 @@ function conceptPath(conceptId: string) {
 }
 
 const CONCEPT_TYPE_LABELS = new Map<string, string>([
-  ['Source Document', '原始资料'],
-  ['Source Section', '资料页'],
-  ['Topic', '主题'],
-  ['Playbook', '流程知识'],
-  ['Business Rule', '业务规则'],
-  ['Query Analysis', '查询分析'],
+  ['Source Document', 'Source Material'],
+  ['Source Section', 'Knowledge Page'],
+  ['Topic', 'Topic'],
+  ['Playbook', 'Flow Knowledge'],
+  ['Business Rule', 'Business Rules'],
+  ['Query Analysis', 'Query Analysis'],
 ]);
 
 function conceptTypeLabel(type: string) {
-  return CONCEPT_TYPE_LABELS.get(type) || type || '概念';
+  return CONCEPT_TYPE_LABELS.get(type) || type || 'Concept';
 }
 
 function conceptTypeColor(type: string) {
@@ -3221,7 +3167,7 @@ function wikiIndexGroupKey(concept: KnowledgeConceptRead) {
     const label = String(firstSource.source_document || firstSource.document_id || '').trim();
     if (label) return `source:${label}`;
   }
-  return `type:${concept.concept_type || '知识图谱'}`;
+  return `type:${concept.concept_type || 'Knowledge Graph'}`;
 }
 
 function wikiIndexGroupTitle(concept: KnowledgeConceptRead) {
@@ -3241,14 +3187,14 @@ function wikiIndexGroupDescription(concepts: KnowledgeConceptRead[]) {
     .map((concept) => concept.title || concept.concept_id)
     .filter(Boolean)
     .slice(0, 3);
-  const typeText = types.length ? types.join('、') : '知识图谱';
+  const typeText = types.length ? types.join('、') : 'Knowledge Graph';
   const sampleText = samples.length ? `，包含 ${samples.join(' / ')}` : '';
   return `${concepts.length} 个知识图谱，覆盖 ${typeText}${sampleText}`;
 }
 
 function conceptSummary(concept: KnowledgeConceptRead) {
   const body = concept.content_md.replace(/^---[\s\S]*?---\s*/m, '').replace(/[#>*_\-[\]()`]/g, ' ').trim();
-  return body.length > 160 ? `${body.slice(0, 160)}...` : body || '暂无摘要';
+  return body.length > 160 ? `${body.slice(0, 160)}...` : body || 'No summary';
 }
 
 function okfFrontmatterValue(markdown: string, key: string, fallback = '') {
@@ -3283,7 +3229,7 @@ function updateOkfFrontmatterValue(markdown: string, key: string, value: string)
 }
 
 function formatDateTime(value: string) {
-  if (!value) return '未知时间';
+  if (!value) return 'Unknown Time';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleString(getDateLocale(), {
@@ -3295,15 +3241,15 @@ function formatDateTime(value: string) {
 }
 
 function typeLabel(type: string) {
-  if (type === 'skill') return '技能';
-  if (type === 'tool') return '工具';
-  return '提示';
+  if (type === 'skill') return 'Skills';
+  if (type === 'tool') return 'Tools';
+  return 'Tip';
 }
 
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('读取文件失败'));
+    reader.onerror = () => reject(new Error('Failed to read file'));
     reader.onload = () => {
       const result = String(reader.result || '');
       resolve(result.includes(',') ? result.split(',').pop() || '' : result);

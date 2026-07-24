@@ -94,7 +94,7 @@ export default function AccountsPage({
       const result = await api.get<EmployeeAccount[]>(`/api/auth/users?tenant_id=${TENANT_ID}`);
       setRows(result);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载账号失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load account');
     } finally {
       setLoading(false);
     }
@@ -108,7 +108,7 @@ export default function AccountsPage({
     const keyword = searchText.trim().toLowerCase();
     if (!keyword) return rows;
     return rows.filter((row) =>
-      [row.username, row.display_name || '', row.role === 'admin' ? '管理员' : '普通成员']
+      [row.username, row.display_name || '', row.role === 'admin' ? 'Administrator' : 'Member']
         .some((value) => value.toLowerCase().includes(keyword)),
     );
   }, [rows, searchText]);
@@ -129,7 +129,7 @@ export default function AccountsPage({
     const username = createDraft.username.trim();
     const password = createDraft.password.trim();
     if (!username || !password) {
-      notify.error('请填写账号和密码');
+      notify.error('Enter Account and Password');
       return;
     }
     setCreating(true);
@@ -141,11 +141,11 @@ export default function AccountsPage({
         display_name: createDraft.displayName.trim() || username,
         role: createDraft.role,
       });
-      notify.success('账号已创建');
+      notify.success('Account created');
       setCreateOpen(false);
       await load();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '创建账号失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to create account');
     } finally {
       setCreating(false);
     }
@@ -161,11 +161,11 @@ export default function AccountsPage({
         password: draft.password.trim() || undefined,
         role: draft.role,
       });
-      notify.success('账号已更新');
+      notify.success('Account Updated');
       setEditing(null);
       await load();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存账号失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to save account');
     } finally {
       setSaving(false);
     }
@@ -177,11 +177,11 @@ export default function AccountsPage({
     setDeleting(true);
     try {
       await api.delete(`/api/auth/users/${row.id}?tenant_id=${TENANT_ID}`);
-      notify.success('账号已删除');
+      notify.success('Account Deleted');
       setDeleteTarget(null);
       await load();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '删除账号失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to delete account');
     } finally {
       setDeleting(false);
     }
@@ -192,16 +192,14 @@ export default function AccountsPage({
     return (
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label="账号操作"
+          aria-label="Account Actions"
           className="ml-auto grid size-7 place-items-center rounded-[8px] text-[#1a71ff] transition-colors outline-none hover:bg-black/5 hover:text-[#4a8dff] focus-visible:bg-black/5"
         >
           <IconMore className="size-3.5" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
           <DropdownMenuItem className={MENU_ITEM_CLASS} onSelect={() => openEdit(row)}>
-            <IconEdit />
-            编辑
-          </DropdownMenuItem>
+            <IconEdit />编辑</DropdownMenuItem>
           <DropdownMenuSeparator className="my-[2px] bg-[#eef0f4]" />
           <DropdownMenuItem
             variant="destructive"
@@ -209,9 +207,7 @@ export default function AccountsPage({
             disabled={isProtected}
             onSelect={() => setDeleteTarget(row)}
           >
-            <IconTrash />
-            删除
-          </DropdownMenuItem>
+            <IconTrash />删除</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     );
@@ -220,7 +216,7 @@ export default function AccountsPage({
   const columns: DataTableColumn<EmployeeAccount>[] = [
     {
       key: 'username',
-      title: '用户名',
+      title: 'User',
       width: 220,
       className: 'text-[#18181a]',
       render: (row) => (
@@ -234,21 +230,21 @@ export default function AccountsPage({
     },
     {
       key: 'display_name',
-      title: '显示名',
+      title: 'Show',
       width: 200,
       render: (row) => <span className="block truncate">{row.display_name || row.username}</span>,
     },
     {
       key: 'role',
-      title: '角色',
+      title: 'Role',
       width: 120,
-      render: (row) => <span>{row.role === 'admin' ? '管理员' : '普通成员'}</span>,
+      render: (row) => <span>{row.role === 'admin' ? 'Administrator' : 'Member'}</span>,
     },
-    { key: 'created', title: '创建时间', width: 180, render: (row) => formatDateTime(row.created_at) },
-    { key: 'updated', title: '最近更新', width: 180, render: (row) => formatDateTime(row.updated_at) },
+    { key: 'created', title: 'Create Time', width: 180, render: (row) => formatDateTime(row.created_at) },
+    { key: 'updated', title: 'Last Updated', width: 180, render: (row) => formatDateTime(row.updated_at) },
     {
       key: 'actions',
-      title: '操作',
+      title: 'Actions',
       width: 70,
       align: 'right',
       render: (row) => renderActions(row),
@@ -278,7 +274,7 @@ export default function AccountsPage({
 
   return (
     <div className="min-h-full box-border px-[48px] pt-[32px] pb-[43px] max-[900px]:px-[16px]" aria-busy={loading}>
-      <AppHeader onLogout={onLogout} userName={currentUser?.username} title="账号管理" />
+      <AppHeader onLogout={onLogout} userName={currentUser?.username} title="Account Management" />
 
       <div className="mt-[20px] mb-[16px] flex items-center justify-end gap-[12px]">
         <UIButton
@@ -287,16 +283,12 @@ export default function AccountsPage({
           disabled={loading}
           className="h-[34px] gap-[4px] rounded-[10px] border-[0.5px] border-[#e3e7f1] bg-white px-[20px] text-[12px] font-normal text-[#757f9c] hover:border-[#cbd3e6] hover:bg-white hover:text-[#18181a]"
         >
-          <IconRefresh className={cn('size-[14px]', loading && 'animate-spin')} />
-          刷新
-        </UIButton>
+          <IconRefresh className={cn('size-[14px]', loading && 'animate-spin')} />刷新</UIButton>
         <UIButton
           onClick={openCreate}
           className="h-[34px] gap-[4px] rounded-[10px] bg-[#18181a] px-[20px] text-[12px] font-normal text-white hover:bg-[#303030]"
         >
-          <IconAdd className="size-[14px]" />
-          新建账号
-        </UIButton>
+          <IconAdd className="size-[14px]" />新建账号</UIButton>
       </div>
 
       <div className="flex flex-col gap-[24px] rounded-[20px_20px_0_0] bg-white p-[18px_18px_24px_18px] shadow-[0_-4px_16px_0_rgba(0,0,0,0.05)]">
@@ -314,14 +306,14 @@ export default function AccountsPage({
               data-lpignore="true"
               data-bwignore="true"
               value={searchText}
-              placeholder="搜索用户名或显示名"
+              placeholder="Search User or Show"
               onChange={(event) => setSearchText(event.target.value)}
               className="h-full min-w-0 flex-1 bg-transparent text-[12px] text-[#17191f] outline-none placeholder:text-[#c0c6d4]"
             />
             {searchText && (
               <button
                 type="button"
-                aria-label="清除搜索"
+                aria-label="Clear Search"
                 onClick={() => setSearchText('')}
                 className="grid size-[16px] shrink-0 place-items-center text-[#c0c6d4] hover:text-[#858b9c]"
               >
@@ -340,18 +332,18 @@ export default function AccountsPage({
 
           <div className="hidden md:block">
             <DataTable
-              aria-label="账号列表"
+              aria-label="Account List"
               columns={columns}
               data={pagination.pagedItems}
               rowKey={(row) => row.id}
               loading={loading}
-              emptyText="暂无账号"
+              emptyText="No accounts"
             />
           </div>
 
           {filteredRows.length > 0 && (
             <Paginator
-              aria-label="账号分页"
+              aria-label="Account Pagination"
               className="mt-0 mb-[6px]"
               page={pagination.page}
               pageCount={pagination.pageCount}
@@ -363,9 +355,9 @@ export default function AccountsPage({
 
       <AccountDialog
         open={createOpen}
-        title="新建账号"
+        title="New Account"
         loading={creating}
-        submitText="创建"
+        submitText="Create"
         username={{ value: createDraft.username, onChange: (value) => setCreateDraft((prev) => ({ ...prev, username: value })) }}
         displayName={createDraft.displayName}
         onDisplayNameChange={(value) => setCreateDraft((prev) => ({ ...prev, displayName: value }))}
@@ -373,7 +365,7 @@ export default function AccountsPage({
         onPasswordChange={(value) => setCreateDraft((prev) => ({ ...prev, password: value }))}
         role={createDraft.role}
         onRoleChange={(value) => setCreateDraft((prev) => ({ ...prev, role: value }))}
-        passwordLabel="初始密码"
+        passwordLabel="Initial Password"
         onClose={() => setCreateOpen(false)}
         onSubmit={() => void saveCreate()}
       />
@@ -382,7 +374,7 @@ export default function AccountsPage({
         open={Boolean(editing)}
         title={editing ? `编辑账号：${editing.username}` : '编辑账号'}
         loading={saving}
-        submitText="保存"
+        submitText="Save"
         username={null}
         displayName={draft.displayName}
         onDisplayNameChange={(value) => setDraft((prev) => ({ ...prev, displayName: value }))}
@@ -391,8 +383,8 @@ export default function AccountsPage({
         role={draft.role}
         onRoleChange={(value) => setDraft((prev) => ({ ...prev, role: value }))}
         roleDisabled={editing?.id === currentUser?.id}
-        passwordLabel="新密码"
-        passwordPlaceholder="不修改请留空"
+        passwordLabel="New Password"
+        passwordPlaceholder="Leave blank to keep unchanged"
         onClose={() => setEditing(null)}
         onSubmit={() => void saveEdit()}
       />
@@ -402,7 +394,7 @@ export default function AccountsPage({
         onOpenChange={(open) => !open && setDeleteTarget(null)}
         loading={deleting}
         title={deleteTarget ? `删除账号「${deleteTarget.username}」？` : ''}
-        description="删除后该账号无法登录，但其创建的数字员工仍然保留。"
+        description="This account can no longer log in, but digital employees it created are retained."
         onConfirm={() => void confirmDelete()}
       />
     </div>
@@ -459,18 +451,18 @@ function AccountDialog({
 
         <div className="flex flex-col gap-[14px] px-[12px]">
           {username && (
-            <LabeledField label="用户名">
+            <LabeledField label="User">
               <Input
                 value={username.value}
-                placeholder="例如 zhang_san"
+                placeholder="For example zhang_san"
                 onChange={(event) => username.onChange(event.target.value)}
               />
             </LabeledField>
           )}
-          <LabeledField label="显示名">
+          <LabeledField label="Show">
             <Input
               value={displayName}
-              placeholder="例如 张三"
+              placeholder="For example: Zhang San"
               onChange={(event) => onDisplayNameChange(event.target.value)}
             />
           </LabeledField>
@@ -482,7 +474,7 @@ function AccountDialog({
               onChange={(event) => onPasswordChange(event.target.value)}
             />
           </LabeledField>
-          <LabeledField label="账号角色">
+          <LabeledField label="Account Role">
             <Select
               value={role}
               disabled={roleDisabled}
@@ -492,8 +484,8 @@ function AccountDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="member">普通成员</SelectItem>
-                <SelectItem value="admin">管理员</SelectItem>
+                <SelectItem value="member">普通成E</SelectItem>
+                <SelectItem value="admin">管理E</SelectItem>
               </SelectContent>
             </Select>
           </LabeledField>
@@ -505,9 +497,7 @@ function AccountDialog({
             disabled={loading}
             onClick={onClose}
             className="h-[32px] w-[80px] rounded-[10px] border-[#e3e7f1] bg-white px-[12px] text-[14px] font-normal text-[#464c5e] hover:border-[#e3e7f1] hover:bg-[#f6f6f6] hover:text-[#18181a]"
-          >
-            取消
-          </UIButton>
+          >取消</UIButton>
           <UIButton
             disabled={loading}
             onClick={onSubmit}

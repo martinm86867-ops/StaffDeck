@@ -1,1 +1,1 @@
-工具续执行规则：repair_context 中包含上一轮工具结果和调用历史。结果不足时只能从 available_tools 选择下一次调用，参数必须符合 input_schema；相同工具和相同参数已经成功执行过时不要重复调用。结果足够时停止调用并输出业务结论或推进节点，不得用“请稍候”代替执行结果。
+Tools续Execute规则：repair_context 中包含上一轮ToolsResult和Call历史。Result不足时只能from available_tools 选择下一timesCall，参数必须符合 input_schema；相同Tools和相同参数已经SuccessExecute过时不要重复Call。Result足够时StopCall并输出业务结论或推进Node，不得用“请稍候”代替ExecuteResult。

@@ -67,12 +67,12 @@ export default function EmployeeCard({
 
   // Show raw API values on the card (bypass the SD1 term relabeling in staffdeckDisplayText).
   const rawRoleName = (employee.metadata?.role_name as string | undefined) || profile.roleName;
-  const displayName = employee.is_overall ? '开放广场' : employeeDisplayNameWithCreator(employee);
-  const displayDescription = employee.description || '暂无描述';
+  const displayName = employee.is_overall ? 'Marketplace' : employeeDisplayNameWithCreator(employee);
+  const displayDescription = employee.description || 'No description';
 
   const stats: Array<{ value: number; label: string }> = [
-    { value: kbCount, label: '资料' },
-    { value: skillCount, label: '技能' },
+    { value: kbCount, label: 'Knowledge' },
+    { value: skillCount, label: 'Skills' },
     { value: sopCount, label: 'SOP' },
   ];
 
@@ -122,12 +122,12 @@ export default function EmployeeCard({
             {employee.is_overall ? displayName : <span data-i18n-ignore>{displayName}</span>}
           </strong>
           <span className="truncate text-[10px] text-[#757F9C]">
-            {rawRoleName === '待补充岗位' ? rawRoleName : <span data-i18n-ignore>{rawRoleName}</span>}
+            {rawRoleName === 'Role Not Set' ? rawRoleName : <span data-i18n-ignore>{rawRoleName}</span>}
           </span>
           <div className="leading-none">
             <span className="inline-flex items-center gap-[2px] py-[2px] px-[4px] text-[8px] font-semibold text-[#757F9C] rounded-[90px] bg-white">
               <i className={cn('size-[6px] shrink-0 rounded-full', online ? 'bg-[#22c55e]' : 'bg-[#9ca3af]')} aria-hidden="true" />
-              {online ? '在线' : '下线'}
+              {online ? 'Online' : 'Unpublish'}
             </span>
           </div>
         </div>
@@ -135,7 +135,7 @@ export default function EmployeeCard({
         {/* Chat button */}
         <button
           type="button"
-          aria-label="发起对话"
+          aria-label="Start Conversation"
           disabled={!online || busy}
           onClick={(event) => {
             event.stopPropagation();
@@ -153,7 +153,7 @@ export default function EmployeeCard({
       <div className="absolute right-[12px] top-[12px] z-20">
         <DropdownMenu>
           <DropdownMenuTrigger
-            aria-label="员工操作"
+            aria-label="Employee Actions"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => event.stopPropagation()}
             className="grid size-7 place-items-center rounded-[10px] text-[#757F9C] transition-colors outline-none hover:bg-black/5 focus-visible:bg-black/5"
@@ -171,9 +171,7 @@ export default function EmployeeCard({
               onClick={(event) => event.stopPropagation()}
               onSelect={() => onChat()}
             >
-              <IconChat className="size-[16px]" />
-              发起对话
-            </DropdownMenuItem>
+              <IconChat className="size-[16px]" />发起对话</DropdownMenuItem>
             {online ? (
               <DropdownMenuItem
                 className={MENU_ITEM_CLASS}
@@ -181,9 +179,7 @@ export default function EmployeeCard({
                 onClick={(event) => event.stopPropagation()}
                 onSelect={() => onStatus('archived')}
               >
-                <IconPause className="size-[16px]" />
-                下线
-              </DropdownMenuItem>
+                <IconPause className="size-[16px]" />下线</DropdownMenuItem>
             ) : (
               <DropdownMenuItem
                 className={MENU_ITEM_CLASS}
@@ -191,9 +187,7 @@ export default function EmployeeCard({
                 onClick={(event) => event.stopPropagation()}
                 onSelect={() => onStatus('active')}
               >
-                <IconPlay className="size-[16px]" />
-                上线
-              </DropdownMenuItem>
+                <IconPlay className="size-[16px]" />上线</DropdownMenuItem>
             )}
             <DropdownMenuItem
               className={MENU_ITEM_CLASS}
@@ -201,27 +195,21 @@ export default function EmployeeCard({
               onClick={(event) => event.stopPropagation()}
               onSelect={() => onGallery(!galleryPublished)}
             >
-              <IconPlatform className="size-[16px]" />
-              {galleryPublished ? '从广场下架' : '发布到广场'}
-            </DropdownMenuItem>
+              <IconPlatform className="size-[16px]" />{galleryPublished ? '从广场下架' : 'Publish to Marketplace'}</DropdownMenuItem>
             <DropdownMenuItem
               className={MENU_ITEM_CLASS}
               disabled={!canManage || busy}
               onClick={(event) => event.stopPropagation()}
               onSelect={() => onEdit()}
             >
-              <IconEdit className="size-[16px]" />
-              编辑资料
-            </DropdownMenuItem>
+              <IconEdit className="size-[16px]" />编辑资料</DropdownMenuItem>
             <DropdownMenuItem
               className={MENU_ITEM_CLASS}
               disabled={!canManage || busy}
               onClick={(event) => event.stopPropagation()}
               onSelect={() => onAvatar()}
             >
-              <IconImage className="size-[16px]" />
-              设置头像
-            </DropdownMenuItem>
+              <IconImage className="size-[16px]" />设置头像</DropdownMenuItem>
             <DropdownMenuSeparator className="my-[2px] bg-[#eef0f4]" />
             <DropdownMenuItem
               variant="destructive"
@@ -230,9 +218,7 @@ export default function EmployeeCard({
               onClick={(event) => event.stopPropagation()}
               onSelect={() => onDelete()}
             >
-              <IconTrash className="size-[16px]" />
-              删除
-            </DropdownMenuItem>
+              <IconTrash className="size-[16px]" />删除</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

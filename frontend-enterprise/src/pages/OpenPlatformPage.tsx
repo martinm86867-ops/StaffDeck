@@ -71,52 +71,52 @@ type PlatformItem = {
 const PLATFORM_CONFIGS: PlatformConfig[] = [
   {
     kind: 'agents',
-    title: '数字员工广场',
-    subtitle: '已发布到广场，可在对话端直接使用。',
-    detail: '选择一个数字员工查看能力、岗位和服务范围。',
-    useLabel: '使用此员工',
-    metricLabel: '数字员工',
-    signals: ['聊天可用', '支持对话', '查看能力'],
+    title: 'Digital Employee Marketplace',
+    subtitle: 'Published to the Marketplace and available directly in Chat.',
+    detail: 'Select a digital employee to view capabilities, role, and service scope.',
+    useLabel: 'Use This Employee',
+    metricLabel: 'Digital Employee',
+    signals: ['Available in Chat', 'Supports Conversations', 'View Capabilities'],
     icon: <UsergroupAddOutlined />,
   },
   {
     kind: 'knowledge',
-    title: '知识库广场',
-    subtitle: '发布到广场的知识库，可复制到你的数字员工。',
-    detail: '从广场复制到当前数字员工的知识库。',
-    useLabel: '复制到知识库',
-    metricLabel: '知识库',
-    signals: ['知识图谱', '引用来源', '可复制'],
+    title: 'Knowledge Base Marketplace',
+    subtitle: 'Knowledge bases published to the Marketplace can be copied to your digital employees.',
+    detail: 'Copy a knowledge base from the Marketplace to the current digital employee.',
+    useLabel: 'Copy to Knowledge Base',
+    metricLabel: 'Knowledge Base',
+    signals: ['Knowledge Graph', 'Citation Sources', 'Copyable'],
     icon: <FileSearchOutlined />,
   },
   {
     kind: 'general-skills',
-    title: '技能广场',
-    subtitle: '浏览器、MCP、查询工具等可复用能力。',
-    detail: '从广场复制到当前数字员工的技能。',
-    useLabel: '复制到技能',
-    metricLabel: '技能',
-    signals: ['运行测试', 'MCP/浏览器', '能力复用'],
+    title: 'Skill Marketplace',
+    subtitle: 'Reusable browser, MCP, and query capabilities.',
+    detail: 'Copy a skill from the Marketplace to the current digital employee.',
+    useLabel: 'Copy to Skill',
+    metricLabel: 'Skills',
+    signals: ['Run Test', 'MCP/Browser', 'Capability Reuse'],
     icon: <SolutionOutlined />,
   },
   {
     kind: 'skills',
-    title: 'SOP 广场',
-    subtitle: '可复制和复用的业务流程与执行规范。',
-    detail: '从广场复制到当前数字员工的 SOP。',
-    useLabel: '复制到 SOP',
-    metricLabel: '业务 SOP',
-    signals: ['流程推进', '执行规范', '可复制'],
+    title: 'SOP Marketplace',
+    subtitle: 'Reusable Business Workflows and Execution Standards.',
+    detail: 'Copy an SOP from the Marketplace to the current digital employee.',
+    useLabel: 'Copy to SOP',
+    metricLabel: 'Business SOP',
+    signals: ['Workflow Progress', 'Execution Standards', 'Copyable'],
     icon: <ProfileOutlined />,
   },
   {
     kind: 'tools',
-    title: '工具广场',
-    subtitle: '可开放给员工调用和测试的工具能力。',
-    detail: '前往工具页按现有流程配置和测试工具。',
-    useLabel: '前往工具页',
-    metricLabel: '工具能力',
-    signals: ['调用权限', '测试可用', '工具配置'],
+    title: 'Tool Marketplace',
+    subtitle: 'Available to employees Call and Test Tool Capabilities.',
+    detail: 'Go to the Tools page to configure and test tools with the current workflow.',
+    useLabel: 'Go to Tools',
+    metricLabel: 'Tool Capabilities',
+    signals: ['Call Permissions', 'Test Availability', 'Tool Configuration'],
     icon: <ToolOutlined />,
   },
 ];
@@ -124,7 +124,7 @@ const PLATFORM_CONFIGS: PlatformConfig[] = [
 const PLATFORM_BY_KIND = new Map(PLATFORM_CONFIGS.map((item) => [item.kind, item]));
 
 // SD1 line glyph shown in each column header, matching the sidebar mapping.
-const PLATFORM_ICON: Record<PlatformKind, ComponentType<SVGProps<SVGSVGElement>>> = {
+const PLATFORM_ICON: Record<PlatformKind, ComponentType<SVGProps<SVGSVGElement>>>= {
   agents: IconAgents,
   knowledge: IconFolder,
   'general-skills': IconMagicWand,
@@ -150,14 +150,14 @@ const PLATFORM_ACCENT: Partial<Record<PlatformKind, PlatformResourceAccent>> = {
 
 // Unit rendered after the header count, e.g. "12 员工" / "12 内容".
 function platformCountLabel(kind: PlatformKind): string {
-  return kind === 'agents' ? '员工' : '内容';
+  return kind === 'agents' ? 'Employee' : 'Content';
 }
 
 // Bottom metric segments for a 数字员工广场 card.
 function employeeStats(agent: AgentProfileRead): PlatformStat[] {
   return [
-    { value: agentResourceCount(agent, 'knowledge_base'), label: '资料' },
-    { value: agentResourceCount(agent, 'general_skill'), label: '技能' },
+    { value: agentResourceCount(agent, 'knowledge_base'), label: 'Knowledge' },
+    { value: agentResourceCount(agent, 'general_skill'), label: 'Skills' },
     { value: agentResourceCount(agent, 'skill'), label: 'SOP' },
   ];
 }
@@ -224,7 +224,7 @@ export default function OpenPlatformPage({
       setSkills(skillRows);
       setTools(toolRows);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载开放广场失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load marketplace');
     } finally {
       setLoading(false);
     }
@@ -252,10 +252,10 @@ export default function OpenPlatformPage({
         id: item.id,
         deleteKey: item.id,
         title: employeeDisplayNameWithCreator(item),
-        description: item.description || '广场开放的数字员工。',
+        description: item.description || 'Marketplace Digital Employee.',
         meta: profile.roleName,
         tags: [
-          item.status === 'active' ? '在线' : '下线',
+          item.status === 'active' ? 'Online' : 'Unpublish',
           `SOP ${agentResourceCount(item, 'skill')}`,
           `技能 ${agentResourceCount(item, 'general_skill')}`,
         ],
@@ -268,9 +268,9 @@ export default function OpenPlatformPage({
         id: item.id,
         deleteKey: item.id,
         title: resourceDisplayNameWithCreator(item.name, item),
-        description: item.description || '广场沉淀的知识库。',
+        description: item.description || 'Marketplace Knowledge Base.',
         meta: `${item.document_count} 文档 / ${item.bucket_count} 目录 / ${item.chunk_count} 引用`,
-        tags: [item.version || 'v1.0.0', item.branch_sync_state || '广场版'],
+        tags: [item.version || 'v1.0.0', item.branch_sync_state || 'Marketplace Version'],
       })),
     'general-skills': generalSkills
       .filter((item) => item.status === 'published')
@@ -278,9 +278,9 @@ export default function OpenPlatformPage({
         id: item.id,
         deleteKey: item.slug,
         title: resourceDisplayNameWithCreator(item.name, item),
-        description: item.description || '可复制到当前数字员工的技能。',
+        description: item.description || 'Skills that can be copied to the current digital employee.',
         meta: item.slug,
-        tags: [item.homepage ? '外部能力' : '内置能力', '已启用'],
+        tags: [item.homepage ? 'External Capabilities' : 'Built-in Capabilities', 'Enabled'],
       })),
     skills: skills
       .filter((item) => item.status === 'published')
@@ -288,9 +288,9 @@ export default function OpenPlatformPage({
         id: item.id,
         deleteKey: item.skill_id,
         title: resourceDisplayNameWithCreator(item.name, item),
-        description: item.description || '可复制和复用的业务 SOP。',
+        description: item.description || 'Reusable Business SOPs.',
         meta: `${item.skill_id} / ${item.version}`,
-        tags: [item.business_domain || '业务流程', `${item.total_call_count || item.call_count || 0} 次调用`],
+        tags: [item.business_domain || 'Business Workflow', `${item.total_call_count || item.call_count || 0} 次调用`],
       })),
     tools: tools
       .filter((item) => item.enabled)
@@ -298,9 +298,9 @@ export default function OpenPlatformPage({
         id: item.id,
         deleteKey: item.id,
         title: resourceDisplayNameWithCreator(item.display_name || item.name, item),
-        description: item.description || '可配置到员工工具的工具。',
-        meta: `${item.bucket || '工具'} / ${item.tool_type.toUpperCase()}`,
-        tags: [item.method, item.enabled ? '已启用' : '已停用'],
+        description: item.description || 'Tools that can be configured for an employee.',
+        meta: `${item.bucket || 'Tools'} / ${item.tool_type.toUpperCase()}`,
+        tags: [item.method, item.enabled ? 'Enabled' : 'Disabled'],
       })),
   }), [generalSkills, knowledgeBases, skills, tools, visibleAgents]);
 
@@ -311,7 +311,7 @@ export default function OpenPlatformPage({
 
   function ensureTargetEmployee(): boolean {
     if (!targetEmployee) {
-      notify.warning('请先选择一个员工，再从广场复制资源。');
+      notify.warning('Select an Employee, Then Copy Resources from the Marketplace.');
       return false;
     }
     if (targetEmployee.id !== agentId) {
@@ -349,14 +349,14 @@ export default function OpenPlatformPage({
     if (platformKind === 'agents') {
       const agent = visibleAgents.find((item) => item.id === itemId) || visibleAgents[0];
       if (!agent) {
-        notify.warning('广场暂无可用数字员工');
+        notify.warning('No digital employees are available in the Marketplace.');
         return;
       }
       try {
         await markPlatformAgentUsed(agent);
         navigate('/enterprise/dashboard');
       } catch (error) {
-        notify.error(error instanceof Error ? error.message : '使用数字员工失败');
+        notify.error(error instanceof Error ? error.message : 'Failed to Use Digital Employee');
       }
       return;
     }
@@ -401,14 +401,14 @@ export default function OpenPlatformPage({
       } else {
         await api.delete(platformDeleteUrl(platformKind, item));
       }
-      notify.success('已从广场移除');
+      notify.success('Removed from Marketplace');
       setDetailItem((current) => (
         current && current.kind === platformKind && current.item.id === item.id ? null : current
       ));
       setConfirmTarget(null);
       await loadPlatformData();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '删除失败');
+      notify.error(error instanceof Error ? error.message : 'Delete Failed');
     } finally {
       setDeletingItemKey('');
     }
@@ -502,8 +502,8 @@ export default function OpenPlatformPage({
         onOpenChange={(next) => { if (!next) setConfirmTarget(null); }}
         title={confirmTarget && config ? `删除${config.metricLabel}「${confirmTarget.item.title}」？` : ''}
         description={confirmTarget?.kind === 'agents'
-          ? '删除后该数字员工会从广场和员工列表移除，相关资源绑定也会一并清理。'
-          : '删除后该广场内容会从开放平台移除，已复制到员工侧的引用可能不再可同步。'}
+          ? 'This removes the digital employee from the Marketplace and employee list and clears related resource bindings.'
+          : 'This removes the Marketplace item from the open platform. Copies on employees may no longer synchronize.'}
         loading={Boolean(confirmTarget) && deletingItemKey === (confirmTarget ? platformItemDeleteKey(confirmTarget.kind, confirmTarget.item) : '')}
         onConfirm={() => void runDelete()}
       />
@@ -543,7 +543,7 @@ export default function OpenPlatformPage({
         className="mb-[24px]"
         onLogout={onLogout}
         userName={currentUser?.username}
-        title="开放广场平台"
+        title="Open Marketplace"
       />
       <div className="mx-auto grid w-full grid-cols-1 gap-[12px] sm:grid-cols-2 xl:min-h-0 xl:flex-1 xl:grid-cols-5 xl:grid-rows-1">
         {platformStats.map((platform) => {
@@ -609,5 +609,5 @@ export default function OpenPlatformPage({
 }
 
 function isEmptyDefaultKnowledgeBase(item: KnowledgeBaseRead): boolean {
-  return item.name === '默认知识库' && item.document_count === 0 && item.bucket_count === 0 && item.chunk_count === 0;
+  return item.name === 'Default Knowledge Base' && item.document_count === 0 && item.bucket_count === 0 && item.chunk_count === 0;
 }

@@ -50,38 +50,38 @@ const OUTLINE_BUTTON_CLASS =
   'h-8 gap-1 rounded-[10px] border-[#e3e7f1] px-5 text-[12px] font-normal text-[#464c5e] hover:bg-[#f6f6f6] hover:text-[#18181a]';
 
 const BINDING_STATUS_BADGE: Record<string, { tone: BadgeTone; text: string }> = {
-  pending: { tone: 'blue', text: '待扫码' },
-  active: { tone: 'green', text: '已接入' },
-  expired: { tone: 'red', text: '已过期' },
-  disabled: { tone: 'gray', text: '已停用' },
+  pending: { tone: 'blue', text: 'Pending Scan' },
+  active: { tone: 'green', text: 'Connected' },
+  expired: { tone: 'red', text: 'Expired' },
+  disabled: { tone: 'gray', text: 'Disabled' },
 };
 
 const DELIVERY_STATUS_BADGE: Record<string, { tone: BadgeTone; text: string }> = {
-  delivered: { tone: 'green', text: '已送达' },
-  failed: { tone: 'red', text: '投递失败' },
-  pending: { tone: 'blue', text: '待投递' },
-  sending: { tone: 'orange', text: '投递中' },
+  delivered: { tone: 'green', text: 'Delivered' },
+  failed: { tone: 'red', text: 'Delivery Failed' },
+  pending: { tone: 'blue', text: 'Pending' },
+  sending: { tone: 'orange', text: 'Delivering' },
 };
 
 const DELIVERY_KIND_LABEL: Record<string, string> = {
-  reply: '回复',
-  error_notice: '错误通知',
+  reply: 'Reply',
+  error_notice: 'Error Notice',
 };
 
-const WECHAT_COMMANDS: Array<{ command: string; description: string }> = [
-  { command: '/员工', description: '查看可调度员工' },
-  { command: '/切换 <员工名> 或 /<员工名>', description: '切换当前员工' },
-  { command: '/当前', description: '查看当前员工' },
-  { command: '/帮助', description: '查看指令说明' },
+const WECHAT_COMMANDS: Array<{ command: string; description: string }>= [
+  { command: '/员工', description: 'List dispatchable employees' },
+  { command: '/切换<员工名> 或 /<员工名>', description: 'Switch current employee' },
+  { command: '/当前', description: 'Show current employee' },
+  { command: '/帮助', description: 'Show command help' },
 ];
 
 const CHANNEL_BLURB: Record<string, string> = {
-  wechat: '扫码接入，微信用户直接与数字员工对话。',
-  wecom: '填入企业微信智能机器人的凭证完成接入。',
+  wechat: 'Connect by scanning a QR code. WeChat users can chat with your employees directly.',
+  wecom: 'Connect with credentials from a WeCom bot.',
 };
 
-const CAPABILITY_LABEL: Record<string, string> = {
-  typing: '输入状态',
+const CAPABILITY_LABEL: Record<string, string>= {
+  typing: 'Typing Indicator',
 };
 
 function messageDisplay(
@@ -96,7 +96,7 @@ function messageDisplay(
     return { label: '用户', content: msg.content };
   }
   if (msg.role === 'assistant') {
-    return { label: conversation.agent_name || '员工', content: msg.content };
+    return { label: conversation.agent_name || 'Employee', content: msg.content };
   }
   return { label: msg.role, content: msg.content };
 }
@@ -179,7 +179,7 @@ export default function ChannelsPage({
   const binding = bindings.find((item) => item.id === selectedId) || null;
   const currentIdentity =
     identityBindings.find((item) => item.channel === binding?.channel) || null;
-  const bindCodeChannelName = binding ? channelName(binding.channel) : '微信';
+  const bindCodeChannelName = binding ? channelName(binding.channel) : 'WeChat';
 
   useEffect(() => {
     if (!bindCodeOpen || !bindCode) return undefined;
@@ -224,7 +224,7 @@ export default function ChannelsPage({
       );
       setBindings(rows);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载渠道信息失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load channel info');
     } finally {
       setLoading(false);
     }
@@ -261,11 +261,11 @@ export default function ChannelsPage({
       await api.delete(
         `/api/enterprise/channels/my-identity-bindings/${binding.channel}?tenant_id=${TENANT_ID}`,
       );
-      notify.success('已解除绑定');
+      notify.success('Identity unbound');
       setUnbindIdentityOpen(false);
       await loadIdentityBindings();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '解除绑定失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to unbind');
     } finally {
       setUnbindingIdentity(false);
     }
@@ -283,7 +283,7 @@ export default function ChannelsPage({
         setExpandedDays(new Set([page.days[0].date]));
       }
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载投递日志失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load delivery logs');
     } finally {
       setDeliveriesLoading(false);
     }
@@ -310,7 +310,7 @@ export default function ChannelsPage({
       setConversations((current) => (offset === 0 ? page.items : [...current, ...page.items]));
       setConversationsTotal(page.total);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载对话记录失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load conversations');
     } finally {
       setConversationsLoading(false);
     }
@@ -327,7 +327,7 @@ export default function ChannelsPage({
       );
       setMessages(rows);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载会话消息失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load messages');
     } finally {
       setMessagesLoading(false);
     }
@@ -344,7 +344,7 @@ export default function ChannelsPage({
         rows.filter((item) => !item.is_overall && canManageEmployeeAgent(item, currentUser)),
       );
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '加载员工列表失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to load employee list');
     } finally {
       setCandidatesLoading(false);
     }
@@ -367,13 +367,13 @@ export default function ChannelsPage({
         agent_id: createAgentId,
         channel: createChannel,
       });
-      notify.success('渠道接入创建成功');
+      notify.success('Channel connected');
       setCreateOpen(false);
       setCreateAgentId('');
       await load();
       setSelectedId(created.id);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '创建渠道接入失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to create channel connection');
     } finally {
       setCreating(false);
     }
@@ -389,7 +389,7 @@ export default function ChannelsPage({
       setBindCode(result);
       setBindCodeOpen(true);
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '生成绑定码失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to generate bind code');
     } finally {
       setBindCodeLoading(false);
     }
@@ -399,9 +399,9 @@ export default function ChannelsPage({
     if (!bindCode) return;
     try {
       await navigator.clipboard.writeText(`/绑定 ${bindCode.code}`);
-      notify.success('已复制');
+      notify.success('Copied');
     } catch {
-      notify.error('复制失败');
+      notify.error('Copy Failed');
     }
   }
 
@@ -410,13 +410,13 @@ export default function ChannelsPage({
     setUnbinding(true);
     try {
       await api.delete(`/api/enterprise/channels/${binding.id}?tenant_id=${TENANT_ID}`);
-      notify.success('已断开接入');
+      notify.success('Disconnected');
       setUnbindOpen(false);
       setAgentEditing(false);
       setSelectedId('');
       await load();
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '断开接入失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to disconnect');
     } finally {
       setUnbinding(false);
     }
@@ -463,9 +463,9 @@ export default function ChannelsPage({
         current.map((item) => (item.id === updated.id ? updated : item)),
       );
       setAgentEditing(false);
-      notify.success('已保存');
+      notify.success('Saved');
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '保存可调度员工失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to save dispatchable employees');
     } finally {
       setSavingAgents(false);
     }
@@ -482,9 +482,9 @@ export default function ChannelsPage({
       setBindings((current) =>
         current.map((item) => (item.id === updated.id ? updated : item)),
       );
-      notify.success('已保存');
+      notify.success('Saved');
     } catch (error) {
-      notify.error(error instanceof Error ? error.message : '更新智能分发设置失败');
+      notify.error(error instanceof Error ? error.message : 'Failed to update smart routing setting');
     } finally {
       setAutoRouteSaving(false);
     }
@@ -495,7 +495,7 @@ export default function ChannelsPage({
   }
 
   function channelName(channel: string): string {
-    return metaFor(channel)?.name || (channel === 'wechat' ? '微信' : channel);
+    return metaFor(channel)?.name || (channel === 'wechat' ? 'WeChat' : channel);
   }
 
   function setupKindFor(channel: string): string {
@@ -509,31 +509,31 @@ export default function ChannelsPage({
   const conversationGroups = groupByDay(conversations, (item) => item.updated_at);
 
   const deliveryColumns: DataTableColumn<ChannelDeliveryRead>[] = [
-    { key: 'time', title: '时间', width: 170, render: (row) => formatTime(row.created_at) },
+    { key: 'time', title: 'Time', width: 170, render: (row) => formatTime(row.created_at) },
     {
       key: 'kind',
-      title: '类型',
+      title: 'Type',
       width: 110,
       render: (row) => DELIVERY_KIND_LABEL[row.kind] || row.kind,
     },
     {
       key: 'status',
-      title: '状态',
+      title: 'Status',
       width: 110,
       render: (row) => {
         const preset = DELIVERY_STATUS_BADGE[row.status] || {
           tone: 'gray' as BadgeTone,
-          text: row.status || '暂无',
+          text: row.status || 'None',
         };
         return <StatusBadge tone={preset.tone}>{preset.text}</StatusBadge>;
       },
     },
-    { key: 'attempts', title: '重试次数', width: 90, render: (row) => `${row.attempts || 0}` },
+    { key: 'attempts', title: 'Retries', width: 90, render: (row) => `${row.attempts || 0}` },
     {
       key: 'error',
-      title: '错误',
+      title: 'Error',
       className: 'whitespace-normal',
-      render: (row) => <span className="wrap-break-word">{row.last_error || '暂无'}</span>,
+      render: (row) => <span className="wrap-break-word">{row.last_error || 'None'}</span>,
     },
   ];
 
@@ -544,16 +544,12 @@ export default function ChannelsPage({
           onClick={openCreate}
           className="h-[34px] gap-[4px] rounded-[10px] bg-[#18181a] px-[20px] text-[12px] font-normal text-white hover:bg-[#303030]"
         >
-          <IconAdd className="size-[14px]" />
-          接入渠道
-        </UIButton>
+          <IconAdd className="size-[14px]" />接入渠道</UIButton>
       </div>
       {bindings.length === 0 && !loading ? (
         <div className="flex min-h-[200px] flex-col items-center justify-center gap-[12px] rounded-[14px] bg-[#f6f6f6] text-[13px] text-[#858b9c]">
           <span>暂无渠道接入，接入后微信用户可通过斜杠指令在多个数字员工之间切换。</span>
-          <UIButton onClick={openCreate} className={PRIMARY_BUTTON_CLASS}>
-            接入渠道
-          </UIButton>
+          <UIButton onClick={openCreate} className={PRIMARY_BUTTON_CLASS}>接入渠道</UIButton>
         </div>
       ) : (
         <div className="grid gap-[12px]">
@@ -583,7 +579,7 @@ export default function ChannelsPage({
                   </StatusBadge>
                   {item.status === 'active' && (
                     <span className="text-[12px] text-[#858b9c]">
-                      {item.connected ? '已连接' : isSessionRecovering(item) ? '恢复中' : '未连接'}
+                      {item.connected ? 'Connected' : isSessionRecovering(item) ? 'Recovering' : 'Disconnected'}
                     </span>
                   )}
                   <span className="ml-auto text-[12px] text-[#858b9c]">
@@ -621,9 +617,7 @@ export default function ChannelsPage({
           variant="outline"
           onClick={() => setSelectedId('')}
           className={OUTLINE_BUTTON_CLASS}
-        >
-          返回列表
-        </UIButton>
+        >返回列表</UIButton>
       </div>
 
       <div className="flex flex-col gap-[16px] rounded-[14px] border border-[#eef0f4] p-[16px]">
@@ -638,7 +632,7 @@ export default function ChannelsPage({
             </StatusBadge>
             {binding.status === 'active' && (
               <span className="text-[12px] text-[#858b9c]">
-                {binding.connected ? '已连接' : isSessionRecovering(binding) ? '恢复中' : '未连接'}
+                {binding.connected ? 'Connected' : isSessionRecovering(binding) ? 'Recovering' : 'Disconnected'}
               </span>
             )}
             {botId && (
@@ -650,9 +644,7 @@ export default function ChannelsPage({
               variant="outline"
               onClick={() => setUnbindOpen(true)}
               className={OUTLINE_BUTTON_CLASS}
-            >
-              断开接入
-            </UIButton>
+            >断开接入</UIButton>
           </div>
         </div>
         {setupKindFor(binding.channel) === 'credentials' ? (
@@ -672,9 +664,7 @@ export default function ChannelsPage({
         <div className="flex items-center justify-between gap-[12px] border-t border-[#eef0f4] pt-[16px]">
           <div className="flex min-w-0 flex-col gap-[4px]">
             <span className="text-[13px] font-semibold text-[#18181a]">智能分发</span>
-            <span className="text-[12px] leading-[1.6] text-[#858b9c]">
-              开启后，用户消息将按意图自动分发给合适的员工；/切换 仍可手动指定，手动指定后 10 分钟内不自动切换。
-            </span>
+            <span className="text-[12px] leading-[1.6] text-[#858b9c]">开启后，用户消息将按意图自动分发给合适的员工；/切换 仍可手动指定，手动指定后 10 分钟内不自动切换。</span>
           </div>
           <Switch
             checked={binding.auto_route ?? true}
@@ -692,16 +682,12 @@ export default function ChannelsPage({
         <div className="flex flex-wrap items-center gap-[10px] rounded-[14px] border border-[#eef0f4] p-[16px]">
           {currentIdentity ? (
             <>
-              <StatusBadge tone="green">
-                {`已绑定：${currentIdentity.display_name || currentIdentity.external_user_id}`}
-              </StatusBadge>
+              <StatusBadge tone="green">{`已绑定：${currentIdentity.display_name || currentIdentity.external_user_id}`}</StatusBadge>
               <UIButton
                 variant="outline"
                 onClick={() => setUnbindIdentityOpen(true)}
                 className={OUTLINE_BUTTON_CLASS}
-              >
-                解除绑定
-              </UIButton>
+              >解除绑定</UIButton>
             </>
           ) : (
             <UIButton
@@ -709,9 +695,7 @@ export default function ChannelsPage({
               onClick={() => void openBindCode()}
               disabled={bindCodeLoading}
               className={OUTLINE_BUTTON_CLASS}
-            >
-              {`绑定我的${channelName(binding.channel)}`}
-            </UIButton>
+            >{`绑定我的${channelName(binding.channel)}`}</UIButton>
           )}
         </div>
       </section>
@@ -723,14 +707,10 @@ export default function ChannelsPage({
             <span className="text-[14px] font-normal leading-none">可调度员工</span>
           </div>
           {!agentEditing && (
-            <UIButton variant="outline" onClick={openAgentEdit} className={OUTLINE_BUTTON_CLASS}>
-              编辑
-            </UIButton>
+            <UIButton variant="outline" onClick={openAgentEdit} className={OUTLINE_BUTTON_CLASS}>编辑</UIButton>
           )}
         </div>
-        <p className="mb-[16px] px-[12px] text-[12px] text-[#858b9c]">
-          挂载后，该渠道的所有用户均可与这些员工对话。
-        </p>
+        <p className="mb-[16px] px-[12px] text-[12px] text-[#858b9c]">挂载后，该渠道的所有用户均可与这些员工对话。</p>
         {agentEditing ? (
           <div className="flex flex-col gap-[12px] rounded-[14px] border border-[#eef0f4] p-[16px]">
             {candidatesLoading ? (
@@ -756,9 +736,7 @@ export default function ChannelsPage({
                       />
                       <span className="min-w-0 flex-1 truncate">{employeeDisplayName(agent)}</span>
                       <span className="flex shrink-0 items-center gap-[6px] text-[12px] text-[#858b9c]">
-                        <RadioGroupItem value={agent.id} disabled={!checked} />
-                        默认
-                      </span>
+                        <RadioGroupItem value={agent.id} disabled={!checked} />默认</span>
                     </div>
                   );
                 })}
@@ -769,16 +747,12 @@ export default function ChannelsPage({
                 variant="outline"
                 onClick={() => setAgentEditing(false)}
                 className={OUTLINE_BUTTON_CLASS}
-              >
-                取消
-              </UIButton>
+              >取消</UIButton>
               <UIButton
                 onClick={() => void saveAgents()}
                 disabled={selectedAgentIds.size === 0 || savingAgents}
                 className={PRIMARY_BUTTON_CLASS}
-              >
-                保存
-              </UIButton>
+              >保存</UIButton>
             </div>
           </div>
         ) : (
@@ -817,7 +791,7 @@ export default function ChannelsPage({
         </div>
       </section>
 
-      <section aria-label="对话记录">
+      <section aria-label="Conversation Record">
         <div className="mb-[16px] flex items-center gap-[6px] px-[12px] text-[#757f9c]">
           <IconChat className="size-[14px] shrink-0" />
           <span className="text-[14px] font-normal leading-none">对话记录</span>
@@ -829,13 +803,11 @@ export default function ChannelsPage({
                 variant="outline"
                 onClick={() => setActiveConversation(null)}
                 className={OUTLINE_BUTTON_CLASS}
-              >
-                返回列表
-              </UIButton>
+              >返回列表</UIButton>
               <span className="truncate text-[14px] font-semibold text-[#18181a]">
                 {activeConversation.display_name || activeConversation.external_conv_id}
               </span>
-              {activeConversation.is_group && <StatusBadge tone="blue">群</StatusBadge>}
+              {activeConversation.is_group && <StatusBadge tone="blue">Group</StatusBadge>}
             </div>
             {messagesLoading ? (
               <div className="py-[24px] text-center text-[12px] text-[#858b9c]">加载中…</div>
@@ -860,13 +832,9 @@ export default function ChannelsPage({
             )}
           </div>
         ) : conversationsLoading && conversations.length === 0 ? (
-          <div className="rounded-[14px] border border-[#eef0f4] py-[24px] text-center text-[12px] text-[#858b9c]">
-            加载中…
-          </div>
+          <div className="rounded-[14px] border border-[#eef0f4] py-[24px] text-center text-[12px] text-[#858b9c]">加载中…</div>
         ) : conversations.length === 0 ? (
-          <div className="flex min-h-[120px] items-center justify-center rounded-[14px] bg-[#f6f6f6] text-[13px] text-[#858b9c]">
-            暂无对话记录
-          </div>
+          <div className="flex min-h-[120px] items-center justify-center rounded-[14px] bg-[#f6f6f6] text-[13px] text-[#858b9c]">暂无对话记录</div>
         ) : (
           <div className="flex flex-col gap-[16px]">
             {conversationGroups.map((group) => (
@@ -892,7 +860,7 @@ export default function ChannelsPage({
                       <span className="truncate text-[13px] font-semibold text-[#18181a]">
                         {item.display_name || item.external_conv_id}
                       </span>
-                      {item.is_group && <StatusBadge tone="blue">群</StatusBadge>}
+                      {item.is_group && <StatusBadge tone="blue">Group</StatusBadge>}
                       <span className="shrink-0 text-[12px] text-[#858b9c]">{item.agent_name}</span>
                       <span className="ml-auto shrink-0 text-[12px] text-[#858b9c]">
                         {formatTime(item.updated_at)}
@@ -900,7 +868,7 @@ export default function ChannelsPage({
                     </div>
                     <div className="flex items-center gap-[8px] text-[12px] text-[#858b9c]">
                       <span className="min-w-0 truncate">
-                        {item.last_message_preview || '暂无消息'}
+                        {item.last_message_preview || 'No messages'}
                       </span>
                       <span className="ml-auto shrink-0">{`${item.message_count} 条`}</span>
                     </div>
@@ -917,9 +885,7 @@ export default function ChannelsPage({
                     binding && void loadConversations(binding.id, conversations.length)
                   }
                   className={OUTLINE_BUTTON_CLASS}
-                >
-                  {`加载更多（已显示 ${conversations.length} / 共 ${conversationsTotal} 条）`}
-                </UIButton>
+                >{`加载更多（已显示 ${conversations.length} / 共 ${conversationsTotal} 条）`}</UIButton>
               </div>
             )}
           </div>
@@ -938,7 +904,7 @@ export default function ChannelsPage({
             data={[]}
             rowKey={(row) => row.id}
             loading={deliveriesLoading}
-            emptyText="暂无投递记录"
+            emptyText="No delivery records"
             size="compact"
             striped
             bordered
@@ -971,7 +937,7 @@ export default function ChannelsPage({
                   {expanded && (
                     <div className="border-t border-[#eef0f4]">
                       <DataTable
-                        aria-label="投递日志"
+                        aria-label="Delivery Logs"
                         columns={deliveryColumns}
                         data={day.items}
                         rowKey={(row) => row.id}
@@ -991,9 +957,7 @@ export default function ChannelsPage({
                   disabled={deliveriesLoading}
                   onClick={() => binding && void loadDeliveries(binding.id, deliveryDays.length)}
                   className={OUTLINE_BUTTON_CLASS}
-                >
-                  {`加载更多天（已显示 ${deliveryDays.length} / 共 ${deliveryTotalDays} 天）`}
-                </UIButton>
+                >{`加载更多天（已显示 ${deliveryDays.length} / 共 ${deliveryTotalDays} 天）`}</UIButton>
               </div>
             )}
           </div>
@@ -1004,7 +968,7 @@ export default function ChannelsPage({
 
   return (
     <div className="min-h-full box-border px-[48px] pt-[32px] pb-[43px] max-[900px]:px-[16px]">
-      <AppHeader onLogout={onLogout} userName={currentUser?.username} title="渠道接入" />
+      <AppHeader onLogout={onLogout} userName={currentUser?.username} title="Channels" />
       {binding ? detailView : listView}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -1013,13 +977,13 @@ export default function ChannelsPage({
           className="flex max-h-[calc(100dvh-4rem)] w-[calc(100%-2rem)] flex-col gap-[16px] overflow-hidden rounded-[14px] px-[20px] py-[16px] sm:max-w-[480px]"
         >
           <DialogTitle className="text-[14px] font-normal leading-none text-[#757f9c]">
-            {createStep === 'channel' ? '选择渠道' : '选择默认员工'}
+            {createStep === 'channel' ? 'Select Channel' : 'Select Default Employee'}
           </DialogTitle>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {createStep === 'channel' ? (
               channelMetas.length === 0 ? (
                 <div className="py-[24px] text-center text-[12px] text-[#858b9c]">
-                  {metasLoaded ? '暂无可用渠道' : '加载中…'}
+                  {metasLoaded ? 'No channels available' : 'Loading…'}
                 </div>
               ) : (
                 <div className="grid gap-[10px]">
@@ -1089,25 +1053,19 @@ export default function ChannelsPage({
                 variant="outline"
                 onClick={() => setCreateStep('channel')}
                 className={OUTLINE_BUTTON_CLASS}
-              >
-                返回选择渠道
-              </UIButton>
+              >返回选择渠道</UIButton>
             )}
             <UIButton
               variant="outline"
               onClick={() => setCreateOpen(false)}
               className={OUTLINE_BUTTON_CLASS}
-            >
-              取消
-            </UIButton>
+            >取消</UIButton>
             {createStep === 'agent' && (
               <UIButton
                 onClick={() => void createBinding()}
                 disabled={!createAgentId || creating}
                 className={PRIMARY_BUTTON_CLASS}
-              >
-                创建
-              </UIButton>
+              >创建</UIButton>
             )}
           </div>
         </DialogContent>
@@ -1124,40 +1082,31 @@ export default function ChannelsPage({
           aria-describedby={undefined}
           className="flex w-[calc(100%-2rem)] flex-col gap-[16px] overflow-hidden rounded-[14px] px-[20px] py-[16px] sm:max-w-[420px]"
         >
-          <DialogTitle className="text-[14px] font-normal leading-none text-[#757f9c]">
-            {`绑定我的${bindCodeChannelName}`}
-          </DialogTitle>
+          <DialogTitle className="text-[14px] font-normal leading-none text-[#757f9c]">{`绑定我的${bindCodeChannelName}`}</DialogTitle>
           {bindCode && (
             <div className="flex flex-col items-center gap-[12px]">
               <span className="text-[36px] font-semibold tracking-[8px] text-[#18181a]">
                 {bindCode.code}
               </span>
               <span className="text-[12px] text-[#858b9c]">
-                {bindCodeRemain > 0
+                {bindCodeRemain >0
                   ? `绑定码 ${Math.floor(bindCodeRemain / 60)} 分 ${bindCodeRemain % 60} 秒后过期`
-                  : '绑定码已过期，请重新生成'}
-              </span>
+                  : '绑定码已过期，请重新生成'}</span>
               <div className="flex items-center gap-[8px] rounded-[10px] bg-[#f6f6f6] px-[12px] py-[8px]">
                 <code className="text-[13px] text-[#18181a]">{`/绑定 ${bindCode.code}`}</code>
                 <UIButton
                   variant="outline"
                   onClick={() => void copyBindCommand()}
                   className={OUTLINE_BUTTON_CLASS}
-                >
-                  复制
-                </UIButton>
+                >复制</UIButton>
               </div>
-              <span className="text-center text-[12px] leading-[1.6] text-[#858b9c]">
-                {`请在${bindCodeChannelName}中向你的数字员工发送以上指令，完成身份绑定。`}
-              </span>
+              <span className="text-center text-[12px] leading-[1.6] text-[#858b9c]">{`请在${bindCodeChannelName}中向你的数字员工发送以上指令，完成身份绑定。`}</span>
               {bindCodeRemain === 0 && (
                 <UIButton
                   onClick={() => void openBindCode()}
                   disabled={bindCodeLoading}
                   className={PRIMARY_BUTTON_CLASS}
-                >
-                  重新生成
-                </UIButton>
+                >重新生成</UIButton>
               )}
             </div>
           )}
@@ -1169,8 +1118,8 @@ export default function ChannelsPage({
         onOpenChange={setUnbindOpen}
         loading={unbinding}
         title="断开微信接入？"
-        description="断开后微信 bot 将离线，需要重新扫码才能恢复；对话记录保留。确定断开接入吗？"
-        confirmText="断开接入"
+        description="The WeChat bot will go offline after disconnecting and can only be restored by scanning the QR code again. Conversation history is kept. Disconnect?"
+        confirmText="Disconnect"
         onConfirm={() => void confirmUnbind()}
       />
 
@@ -1178,9 +1127,9 @@ export default function ChannelsPage({
         open={unbindIdentityOpen}
         onOpenChange={setUnbindIdentityOpen}
         loading={unbindingIdentity}
-        title="解除身份绑定？"
-        description="解除后，该渠道对话将与你的账号分离，历史会话与记忆迁回渠道账号。确定解除绑定吗？"
-        confirmText="解除绑定"
+        title="Unbind identity?"
+        description="After unbinding, conversations on this channel will be detached from your account, and history sessions and memories will be moved back to the channel account. Unbind?"
+        confirmText="Unbind"
         onConfirm={() => void confirmUnbindIdentity()}
       />
     </div>

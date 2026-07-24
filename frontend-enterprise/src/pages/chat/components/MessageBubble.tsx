@@ -114,9 +114,7 @@ export default function MessageBubble({ chat, item, render }: MessageBubbleProps
               <div className={CHAT_PLAIN_ANSWER_CLASS}>
                 {scheduledTaskPrompt && (
                   <span className={CHAT_MESSAGE_MODE_CHIP_CLASS}>
-                    <StaffdeckIcon name="clock" size={13} />
-                    定时任务
-                  </span>
+                    <StaffdeckIcon name="clock" size={13} />定时任务</span>
                 )}
                 <span data-i18n-ignore>{visibleContent}</span>
               </div>
@@ -182,7 +180,7 @@ export default function MessageBubble({ chat, item, render }: MessageBubbleProps
               <button
                 type="button"
                 className={cn(CHAT_FEEDBACK_BTN_CLASS, item.feedback_rating === 'up' && CHAT_FEEDBACK_BTN_ACTIVE_CLASS)}
-                aria-label="点赞"
+                aria-label="Like"
                 onClick={() => rateMessage(item, 'up')}
               >
                 <IconThumbUp width={15} height={15} />
@@ -193,7 +191,7 @@ export default function MessageBubble({ chat, item, render }: MessageBubbleProps
                   CHAT_FEEDBACK_BTN_CLASS,
                   item.feedback_rating === 'down' && CHAT_FEEDBACK_BTN_DISLIKE_ACTIVE_CLASS,
                 )}
-                aria-label="点踩"
+                aria-label="Dislike"
                 onClick={() => rateMessage(item, 'down')}
               >
                 <IconThumbDown width={15} height={15} />
@@ -205,9 +203,7 @@ export default function MessageBubble({ chat, item, render }: MessageBubbleProps
       {queuedMessage && (
         <div className={CHAT_QUEUED_STATUS_ROW_CLASS}>
           <span className={CHAT_QUEUED_STATUS_CLASS} role="status">
-            <StaffdeckIcon name="clock" size={12} />
-            排队中
-          </span>
+            <StaffdeckIcon name="clock" size={12} />排队中</span>
         </div>
       )}
     </div>
